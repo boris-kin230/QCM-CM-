@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathMaster Pro - 3ème</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            /* Image de fond mathématique pro */
+            background: url('https://images.unsplash.com/photo-1635070041078-e363dbe005cb?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Overlay sombre pour la lisibilité */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.75);
+            z-index: -1;
+        }
+
+        /* Effet Glassmorphism */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: #cbd5e1;
+            margin-bottom: 30px;
+        }
+
+        /* Grille du menu */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn.standard { border-left: 5px solid #3b82f6; }
+        .btn.hard { border-left: 5px solid #ef4444; }
+
+        /* Écran de Quiz */
+        #quiz-screen, #result-screen { display: none; }
+
+        .header-quiz {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .timer-container {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        #timer-bar {
+            height: 100%;
+            width: 100%;
+            background: #10b981;
+            transition: width 0.1s linear, background-color 0.3s;
+        }
+
+        .question-text {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .ans-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            font-size: 1.5rem;
+            padding: 20px;
+            border-radius: 15px;
+            font-weight: 600;
+        }
+
+        .ans-btn:hover { background: rgba(255, 255, 255, 0.15); }
+        .ans-btn.correct { background: #10b981; border-color: #10b981; color: white; }
+        .ans-btn.wrong { background: #ef4444; border-color: #ef4444; color: white; }
+        .ans-btn:disabled { cursor: not-allowed; opacity: 0.8; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        
+        .score-display { font-size: 4rem; font-weight: 800; color: #10b981; margin: 20px 0; }
+        
+    </style>
+</head>
+<body>
+
+    <div id="menu-screen" class="glass-panel">
+        <h1>MathMaster Pro</h1>
+        <p class="subtitle">Entraînement Intensif - Calcul Mental 3ème</p>
+        
+        <div class="menu-grid">
+            <button class="btn standard" onclick="startQuiz('std1', 15)">Standard 1 : Mix Essentiel (15s)</button>
+            <button class="btn standard" onclick="alert('Prêt à coder !')">Standard 2 : Fractions (15s)</button>
+            <button class="btn standard" onclick="alert('Prêt à coder !')">Standard 3 : Équations (15s)</button>
+            <button class="btn standard" onclick="alert('Prêt à coder !')">Standard 4 : Pourcentages (15s)</button>
+            
+            <button class="btn hard" onclick="startQuiz('hrd1', 10)">Hard 1 : L'Enfer des Calculs (10s)</button>
+            <button class="btn hard" onclick="alert('Prêt à coder !')">Hard 2 : Racines & Puissances (10s)</button>
+            <button class="btn hard" onclick="alert('Prêt à coder !')">Hard 3 : Identités Remarquables (10s)</button>
+            <button class="btn hard" onclick="alert('Prêt à coder !')">Hard 4 : Le Boss Final (10s)</button>
+        </div>
+    </div>
+
+    <div id="quiz-screen" class="glass-panel">
+        <div class="header-quiz">
+            <span id="question-counter">Question 1/10</span>
+            <span id="score-counter">Score: 0</span>
+        </div>
+        <div class="timer-container">
+            <div id="timer-bar"></div>
+        </div>
+        <div class="question-text" id="question-text">20% de 50</div>
+        <div class="answers-grid" id="answers-grid">
+            </div>
+    </div>
+
+    <div id="result-screen" class="glass-panel">
+        <h1>Entraînement Terminé</h1>
+        <p class="subtitle">Voici ton résultat final</p>
+        <div class="score-display" id="final-score">8/10</div>
+        <p id="score-message" style="margin-bottom: 30px; font-size: 1.2rem;"></p>
+        <button class="btn standard" onclick="returnToMenu()">Retour au Menu Principal</button>
+    </div>
+
+    <script>
+        // --- BASE DE DONNÉES DES QUESTIONS ---
+        const quizData = {
+            std1: [
+                { q: "20% de 50", options: ["5", "10", "15", "20"], answer: 1 },
+                { q: "3/4 + 1/4", options: ["4/8", "1", "1.5", "2"], answer: 1 },
+                { q: "3x = 21, x = ?", options: ["6", "7", "8", "9"], answer: 1 },
+                { q: "7 × 8", options: ["54", "56", "64", "48"], answer: 1 },
+                { q: "-5 + 13", options: ["-8", "8", "18", "7"], answer: 1 },
+                { q: "4²", options: ["8", "12", "16", "64"], answer: 2 },
+                { q: "10% de 350", options: ["3.5", "35", "350", "0.35"], answer: 1 },
+                { q: "11 × 14", options: ["144", "154", "164", "141"], answer: 1 },
+                { q: "0.5 × 18", options: ["9", "18.5", "4", "36"], answer: 0 },
+                { q: "√81", options: ["7", "8", "9", "10"], answer: 2 }
+            ],
+            hrd1: [
+                { q: "19 × 21", options: ["389", "399", "401", "411"], answer: 1 },
+                { q: "√144 + 3²", options: ["21", "24", "25", "27"], answer: 0 },
+                { q: "10³ × 10⁻⁵", options: ["0.1", "0.01", "0.001", "100"], answer: 1 },
+                { q: "Inverse de 0.2", options: ["-0.2", "2", "5", "10"], answer: 2 },
+                { q: "15²", options: ["125", "225", "325", "150"], answer: 1 },
+                { q: "20% de 20% de 100", options: ["2", "4", "20", "40"], answer: 1 },
+                { q: "2³ × 3²", options: ["36", "72", "108", "64"], answer: 1 },
+                { q: "1/3 ÷ 2/9", options: ["1.5", "2", "2/27", "2.5"], answer: 0 },
+                { q: "(x-3)(x+3) pour x=4", options: ["1", "7", "16", "25"], answer: 1 },
+                { q: "√50 simplifiée", options: ["5√2", "2√5", "10", "25"], answer: 0 }
+            ]
+        };
+
+        // --- VARIABLES GLOBALES ---
+        let currentMode = [];
+        let timeLimit = 15;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timerInterval;
+        let timeLeft;
+
+        // --- LOGIQUE DU JEU ---
+        const screens = {
+            menu: document.getElementById('menu-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            result: document.getElementById('result-screen')
+        };
+
+        function showScreen(screenName) {
+            Object.values(screens).forEach(s => s.style.display = 'none');
+            screens[screenName].style.display = 'block';
+        }
+
+        function startQuiz(modeId, time) {
+            currentMode = quizData[modeId];
+            timeLimit = time;
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('score-counter').innerText = `Score: 0`;
+            showScreen('quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            clearInterval(timerInterval);
+            const qData = currentMode[currentQuestionIndex];
+            
+            document.getElementById('question-counter').innerText = `Question ${currentQuestionIndex + 1}/10`;
+            document.getElementById('question-text').innerText = qData.q;
+            
+            const grid = document.getElementById('answers-grid');
+            grid.innerHTML = '';
+            
+            qData.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn ans-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                grid.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            timeLeft = timeLimit;
+            const timerBar = document.getElementById('timer-bar');
+            timerBar.style.width = '100%';
+            timerBar.style.backgroundColor = '#10b981';
+
+            const step = 100 / (timeLimit * 10); // 10 updates per second
+            let width = 100;
+
+            timerInterval = setInterval(() => {
+                width -= step;
+                timerBar.style.width = width + '%';
+
+                if (width <= 50 && width > 20) timerBar.style.backgroundColor = '#f59e0b';
+                if (width <= 20) timerBar.style.backgroundColor = '#ef4444';
+
+                if (width <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 100);
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            clearInterval(timerInterval);
+            const correctIndex = currentMode[currentQuestionIndex].answer;
+            const buttons = document.querySelectorAll('.ans-btn');
+            
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === correctIndex) {
+                btnElement.classList.add('correct');
+                score++;
+                document.getElementById('score-counter').innerText = `Score: ${score}`;
+            } else {
+                btnElement.classList.add('wrong');
+                buttons[correctIndex].classList.add('correct');
+            }
+
+            setTimeout(nextQuestion, 1000);
+        }
+
+        function handleTimeout() {
+            const correctIndex = currentMode[currentQuestionIndex].answer;
+            const buttons = document.querySelectorAll('.ans-btn');
+            buttons.forEach(btn => btn.disabled = true);
+            buttons[correctIndex].classList.add('correct');
+            
+            setTimeout(nextQuestion, 1000);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentMode.length) {
+                loadQuestion();
+            } else {
+                endQuiz();
+            }
+        }
+
+        function endQuiz() {
+            showScreen('result');
+            document.getElementById('final-score').innerText = `${score}/10`;
+            
+            let msg = "";
+            if(score === 10) msg = "Parfait ! Tu es un génie du calcul.";
+            else if(score >= 7) msg = "Très solide, le brevet est dans la poche !";
+            else if(score >= 4) msg = "Pas mal, mais il faut encore muscler ces réflexes.";
+            else msg = "Aïe... On retourne aux fiches de révisions !";
+            
+            document.getElementById('score-message').innerText = msg;
+        }
+
+        function returnToMenu() {
+            showScreen('menu');
+        }
+    </script>
+</body>
+</html>
