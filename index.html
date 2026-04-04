@@ -2,623 +2,609 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="author" content="Boris KINNOUEZAN">
-    <meta name="description" content="MathPro Élite - Plateforme centralisée de calcul mental 3ème">
-    <title>MathPro Élite par Boris KINNOUEZAN</title>
+    <title>MathPro Élite Mobile</title>
     <style>
-        /* --- VARIABLES & RESPONSIVE DESIGN --- */
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+        /* ==========================================================================
+           1. VARIABLES & RESET (DARK NEON THEME)
+           ========================================================================== */
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
 
         :root {
-            --bg-main: #F8FAFC;
-            --bg-card: #FFFFFF;
-            --primary: #F59E0B;
-            --primary-light: #FEF3C7;
-            --secondary: #3B82F6;
-            --text-dark: #0F172A;
-            --text-muted: #64748B;
-            --success: #10B981;
-            --danger: #EF4444;
-            --border: #E2E8F0;
-            --radius: 20px;
-            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            --bg-dark: #0F172A;
+            --bg-panel: rgba(30, 41, 59, 0.7);
+            --primary: #8B5CF6; /* Violet Néon */
+            --primary-glow: rgba(139, 92, 246, 0.5);
+            --accent: #10B981; /* Vert Émeraude */
+            --danger: #EF4444; /* Rouge Néon */
+            --gold: #F59E0B; /* Or Podium */
+            --silver: #94A3B8; /* Argent Podium */
+            --bronze: #B45309; /* Bronze Podium */
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --glass-border: rgba(255, 255, 255, 0.1);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
 
         body {
-            background-color: var(--bg-main);
-            color: var(--text-dark);
+            background-color: #000;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background-image: radial-gradient(var(--primary-light) 1px, transparent 1px);
-            background-size: 30px 30px;
+            overflow: hidden; /* Empêche le scroll natif */
         }
 
-        /* --- ADAPTATION PC / TABLETTE / MOBILE --- */
-        .app-container {
+        /* ==========================================================================
+           2. CONTENEUR MOBILE STRICT (APP FEEL)
+           ========================================================================== */
+        .mobile-app {
             width: 100%;
+            max-width: 430px; /* Largeur iPhone 15 Pro Max */
             height: 100vh;
-            background: var(--bg-card);
+            max-height: 932px;
+            background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 100%);
             position: relative;
             overflow: hidden;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            color: var(--text-main);
             display: flex;
             flex-direction: column;
         }
 
-        @media (min-width: 768px) {
-            .app-container {
-                width: 90%;
-                max-width: 1200px;
-                height: 90vh;
-                border-radius: var(--radius);
-                box-shadow: var(--shadow);
-                flex-direction: row; /* Layout horizontal sur PC */
-            }
+        @media (min-width: 431px) {
+            .mobile-app { height: 90vh; border-radius: 40px; border: 8px solid #334155; }
         }
 
         .screen {
-            display: none;
-            width: 100%;
-            height: 100%;
-            padding: 30px;
-            overflow-y: auto;
-            animation: fadeIn 0.4s ease;
+            display: none; width: 100%; height: 100%; padding: 30px 20px;
+            flex-direction: column; overflow-y: auto; position: absolute; top: 0; left: 0;
+            background: inherit;
         }
 
-        .screen.active { display: flex; flex-direction: column; }
+        .screen.active { display: flex; animation: slideUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
 
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* --- COMPOSANTS UI --- */
-        h1, h2 { font-weight: 800; color: var(--text-dark); }
-        .text-gold { color: var(--primary); }
-        
-        .btn {
-            background: var(--bg-card);
-            border: 2px solid var(--border);
-            padding: 15px 25px;
-            border-radius: 12px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-            width: 100%;
+        @keyframes slideUp {
+            0% { opacity: 0; transform: translateY(50px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
         }
-        .btn:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-2px); }
-        .btn-primary { background: var(--primary); color: white; border-color: var(--primary); }
-        .btn-primary:hover:not(:disabled) { background: #D97706; }
-        .btn-secondary { background: var(--secondary); color: white; border-color: var(--secondary); }
+
+        /* ==========================================================================
+           3. UI ELEMENTS (GLASSMORPHISM)
+           ========================================================================== */
+        .glass-card {
+            background: var(--bg-panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border); border-radius: 24px; padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        h1, h2 { font-weight: 800; letter-spacing: -1px; }
+        .text-gradient { background: linear-gradient(to right, #A78BFA, #38BDF8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
         input {
-            width: 100%; padding: 15px; border: 2px solid var(--border);
-            border-radius: 12px; font-size: 1.1rem; margin-bottom: 20px; outline: none;
+            width: 100%; padding: 18px; background: rgba(0,0,0,0.2); border: 2px solid var(--glass-border);
+            border-radius: 16px; color: white; font-size: 1.1rem; outline: none; margin-bottom: 20px; transition: 0.3s;
         }
-        input:focus { border-color: var(--primary); }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 15px var(--primary-glow); }
 
-        /* --- AVATARS & PROFIL --- */
-        .avatar-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
-            gap: 15px;
-            margin-bottom: 30px;
+        .btn {
+            width: 100%; padding: 18px; border-radius: 16px; font-size: 1.1rem; font-weight: 800;
+            border: none; cursor: pointer; transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px;
         }
-        .avatar-option {
-            font-size: 2rem; background: var(--bg-main); border: 2px solid var(--border);
-            border-radius: 15px; padding: 10px; text-align: center; cursor: pointer;
+        .btn:active { transform: scale(0.95); }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), #6D28D9); color: white; box-shadow: 0 10px 20px var(--primary-glow); }
+        .btn-outline { background: transparent; border: 2px solid var(--glass-border); color: white; }
+
+        .avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 30px; }
+        .avatar-opt {
+            font-size: 2.2rem; background: rgba(255,255,255,0.05); border: 2px solid transparent;
+            border-radius: 20px; padding: 15px 0; text-align: center; transition: 0.3s;
         }
-        .avatar-option.selected { border-color: var(--primary); background: var(--primary-light); transform: scale(1.1); }
+        .avatar-opt.selected { border-color: var(--primary); background: var(--primary-glow); transform: scale(1.1); }
 
-        /* --- DASHBOARD & SIDEBAR (PC) --- */
-        .dashboard-layout { display: flex; flex-direction: column; width: 100%; height: 100%; }
-        .sidebar { background: var(--bg-main); padding: 20px; border-radius: var(--radius); margin-bottom: 20px; }
-        .main-content { flex: 1; display: flex; flex-direction: column; gap: 15px; }
+        /* ==========================================================================
+           4. DASHBOARD & NIVEAUX
+           ========================================================================== */
+        .dash-header { display: flex; align-items: center; gap: 15px; margin-bottom: 30px; }
+        .dash-avatar { font-size: 3.5rem; background: var(--glass-border); border-radius: 50%; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--primary); }
+        
+        .xp-bar-container { background: rgba(0,0,0,0.3); height: 12px; border-radius: 10px; overflow: hidden; margin-top: 10px; border: 1px solid var(--glass-border); }
+        .xp-bar-fill { height: 100%; background: linear-gradient(90deg, #38BDF8, var(--primary)); width: 0%; transition: width 1s ease-out; }
 
-        @media (min-width: 768px) {
-            .dashboard-layout { flex-direction: row; gap: 30px; }
-            .sidebar { width: 300px; height: 100%; margin-bottom: 0; }
-            .main-content { flex: 1; overflow-y: auto; padding-right: 10px; }
-        }
+        .level-grid { display: grid; gap: 15px; padding-bottom: 40px; }
+        .level-card { display: flex; justify-content: space-between; align-items: center; transition: 0.3s; }
+        .level-card:active:not(.locked) { transform: scale(0.98); }
+        .level-card.locked { opacity: 0.5; filter: grayscale(100%); }
+        .level-icon { font-size: 2rem; margin-right: 15px; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 15px; }
 
-        .profile-card { text-align: center; margin-bottom: 30px; }
-        .profile-avatar { font-size: 4rem; margin-bottom: 10px; }
-        .rank-badge { background: var(--text-dark); color: var(--primary); padding: 5px 15px; border-radius: 20px; font-weight: 800; font-size: 0.9rem; text-transform: uppercase; }
-
-        .xp-bar { width: 100%; height: 10px; background: var(--border); border-radius: 5px; margin-top: 15px; overflow: hidden; }
-        .xp-fill { height: 100%; background: var(--primary); width: 0%; transition: 1s; }
-
-        /* --- NIVEAUX --- */
-        .level-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
-        .level-card {
-            background: var(--bg-card); border: 2px solid var(--border); border-radius: 15px;
-            padding: 20px; cursor: pointer; transition: 0.2s; display: flex; justify-content: space-between; align-items: center;
-        }
-        .level-card:hover { border-color: var(--primary); box-shadow: var(--shadow); }
-        .level-card.locked { opacity: 0.6; cursor: not-allowed; background: #F1F5F9; }
-
-        /* --- QUIZ --- */
-        .timer-bg { width: 100%; height: 15px; background: var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 30px; }
-        .timer-fill { height: 100%; background: var(--success); width: 100%; }
-        .question-box { font-size: 2.5rem; font-weight: 800; text-align: center; margin: 40px 0; color: var(--text-dark); }
+        /* ==========================================================================
+           5. QUIZ INTERFACE
+           ========================================================================== */
+        .timer-line { width: 100%; height: 6px; background: var(--glass-border); border-radius: 5px; margin: 20px 0 40px; overflow: hidden; }
+        .timer-progress { height: 100%; background: var(--accent); width: 100%; }
+        
+        .q-box { font-size: 3rem; font-weight: 800; text-align: center; margin-bottom: 50px; text-shadow: 0 0 20px rgba(255,255,255,0.2); }
+        
         .ans-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .ans-btn { font-size: 1.5rem; padding: 25px; }
-        .ans-btn.correct { background: var(--success); color: white; border-color: var(--success); }
-        .ans-btn.wrong { background: var(--danger); color: white; border-color: var(--danger); }
+        .ans-btn { background: var(--bg-panel); border: 2px solid var(--glass-border); color: white; font-size: 1.6rem; padding: 25px 10px; border-radius: 20px; transition: 0.2s; }
+        .ans-btn:active { background: rgba(255,255,255,0.1); }
+        .ans-btn.correct { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); transform: scale(1.05); }
+        .ans-btn.wrong { background: var(--danger); border-color: var(--danger); animation: shake 0.4s; }
 
-        /* --- STATISTIQUES & CLASSEMENT --- */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 30px; }
-        .stat-box { background: var(--bg-main); padding: 20px; border-radius: 15px; text-align: center; border: 1px solid var(--border); }
-        .stat-box h3 { font-size: 2rem; color: var(--primary); }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+        /* ==========================================================================
+           6. PODIUM & CLASSEMENT (L'ANIMATION INCROYABLE)
+           ========================================================================== */
+        .podium-wrapper { display: flex; align-items: flex-end; justify-content: center; height: 250px; margin: 40px 0; gap: 10px; }
         
-        .leader-item { display: flex; justify-content: space-between; padding: 15px; background: var(--bg-main); border-radius: 12px; margin-bottom: 10px; align-items: center; }
-        .leader-item.is-me { border: 2px solid var(--primary); background: var(--primary-light); }
+        .podium-col { display: flex; flex-direction: column; align-items: center; width: 90px; opacity: 0; }
         
-        .footer-credits { text-align: center; margin-top: auto; padding: 20px 0; color: var(--text-muted); font-size: 0.9rem; font-weight: 600; }
+        .podium-avatar { font-size: 2.5rem; margin-bottom: 10px; position: relative; }
+        .podium-avatar::after { content: attr(data-score); position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); background: black; font-size: 0.8rem; padding: 2px 8px; border-radius: 10px; font-weight: 800; border: 1px solid white; }
         
-        .top-nav { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
-        .back-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        .podium-step { width: 100%; border-radius: 12px 12px 0 0; display: flex; justify-content: center; font-size: 2rem; font-weight: 800; padding-top: 10px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); transform-origin: bottom; }
+        
+        /* Animation d'apparition séquentielle */
+        .show-podium .podium-col.rank-3 { animation: riseUp 0.8s ease-out 0.5s forwards; }
+        .show-podium .podium-col.rank-2 { animation: riseUp 0.8s ease-out 1s forwards; }
+        .show-podium .podium-col.rank-1 { animation: riseUp 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1.5s forwards; }
+
+        @keyframes riseUp {
+            0% { opacity: 0; transform: translateY(50px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-1 { height: 160px; background: linear-gradient(180deg, var(--gold), #92400E); box-shadow: 0 -10px 30px rgba(245, 158, 11, 0.3); }
+        .step-2 { height: 120px; background: linear-gradient(180deg, var(--silver), #475569); }
+        .step-3 { height: 90px; background: linear-gradient(180deg, var(--bronze), #78350F); }
+
+        .leaderboard-list { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; opacity: 0; }
+        .show-podium .leaderboard-list { animation: fadeIn 1s ease forwards 2.5s; }
+        
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 12px; }
+        .list-item.is-me { border: 1px solid var(--primary); background: rgba(139, 92, 246, 0.2); }
     </style>
 </head>
 <body>
 
-    <div class="app-container">
+    <div class="mobile-app">
 
         <div id="screen-login" class="screen active">
-            <div style="max-width: 500px; margin: auto; width: 100%;">
-                <h1 style="text-align: center; font-size: 2.5rem; margin-bottom: 10px;">MathPro <span class="text-gold">Élite</span></h1>
-                <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px;">Architecture Centralisée V3</p>
+            <div style="text-align: center; margin: 40px 0;">
+                <h1 style="font-size: 2.8rem; margin-bottom: 10px;">Math<span class="text-gradient">Pro</span></h1>
+                <p style="color: var(--text-muted);">Académie Mobile V4</p>
+            </div>
 
-                <label style="font-weight: 600;">Ton Prénom (ou Pseudo)</label>
-                <input type="text" id="user-name" placeholder="Ex: Lucas, Marie..." autocomplete="off">
-
-                <label style="font-weight: 600;">Choisis ton Avatar Pro</label>
+            <div class="glass-card" style="margin-top: auto; margin-bottom: 20px;">
+                <label style="font-weight: 800; font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; display: block;">Création du Profil</label>
+                <input type="text" id="input-name" placeholder="Ton prénom..." autocomplete="off">
+                
                 <div class="avatar-grid">
-                    <div class="avatar-option selected" onclick="selectAvatar(this, '👨‍🎓')">👨‍🎓</div>
-                    <div class="avatar-option" onclick="selectAvatar(this, '👩‍🎓')">👩‍🎓</div>
-                    <div class="avatar-option" onclick="selectAvatar(this, '👨‍💻')">👨‍💻</div>
-                    <div class="avatar-option" onclick="selectAvatar(this, '👩‍💻')">👩‍💻</div>
-                    <div class="avatar-option" onclick="selectAvatar(this, '🥷')">🥷</div>
-                    <div class="avatar-option" onclick="selectAvatar(this, '🕵️‍♂️')">🕵️‍♂️</div>
-                    <div class="avatar-option" onclick="selectAvatar(this, '🦁')">🦁</div>
-                    <div class="avatar-option" onclick="selectAvatar(this, '🦊')">🦊</div>
-                    <div class="avatar-option" onclick="selectAvatar(this, '🦅')">🦅</div>
-                    <div class="avatar-option" onclick="selectAvatar(this, '🚀')">🚀</div>
+                    <div class="avatar-opt selected" onclick="pickAvatar(this, '🥷')">🥷</div>
+                    <div class="avatar-opt" onclick="pickAvatar(this, '👩‍🚀')">👩‍🚀</div>
+                    <div class="avatar-opt" onclick="pickAvatar(this, '🧛‍♂️')">🧛‍♂️</div>
+                    <div class="avatar-opt" onclick="pickAvatar(this, '🧙‍♀️')">🧙‍♀️</div>
+                    <div class="avatar-opt" onclick="pickAvatar(this, '🐯')">🐯</div>
+                    <div class="avatar-opt" onclick="pickAvatar(this, '🦅')">🦅</div>
+                    <div class="avatar-opt" onclick="pickAvatar(this, '🐍')">🐍</div>
+                    <div class="avatar-opt" onclick="pickAvatar(this, '🐉')">🐉</div>
                 </div>
 
-                <button class="btn btn-primary" onclick="login()">Connexion au Réseau</button>
-                <div class="footer-credits">Développé par Boris KINNOUEZAN</div>
+                <button class="btn btn-primary" onclick="initApp()">Entrer dans l'Arène</button>
             </div>
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.8rem;">Dev par Boris KINNOUEZAN</p>
         </div>
 
         <div id="screen-dashboard" class="screen">
-            <div class="dashboard-layout">
-                <div class="sidebar">
-                    <div class="profile-card">
-                        <div class="profile-avatar" id="dash-avatar">👨‍🎓</div>
-                        <h2 id="dash-name">User</h2>
-                        <span class="rank-badge" id="dash-rank">Novice</span>
-                        
-                        <div class="xp-bar"><div class="xp-fill" id="dash-xp-bar"></div></div>
-                        <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-muted);" id="dash-xp-text">0 / 100 XP</p>
+            <div class="dash-header">
+                <div class="dash-avatar" id="ui-avatar">🥷</div>
+                <div style="flex: 1;">
+                    <h2 id="ui-name" style="font-size: 1.8rem;">Joueur</h2>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-top: 5px; font-weight: 800; color: var(--primary);">
+                        <span id="ui-rank">Novice</span>
+                        <span id="ui-xp">0 XP</span>
                     </div>
-
-                    <button class="btn btn-secondary" style="margin-bottom: 10px;" onclick="showScreen('screen-stats'); loadStats();">📊 Mes Statistiques</button>
-                    <button class="btn" style="margin-bottom: 10px;" onclick="showScreen('screen-leaderboard'); loadLeaderboard();">🏆 Classement Global</button>
-                    <button class="btn" style="border-color: var(--danger); color: var(--danger);" onclick="switchProfile()">🔄 Changer de Profil</button>
-                </div>
-
-                <div class="main-content">
-                    <h2>Missions d'Entraînement</h2>
-                    <p style="color: var(--text-muted); margin-bottom: 20px;">Rappel : 50% de pourcentages par test.</p>
-                    <div class="level-grid" id="levels-container">
-                        </div>
+                    <div class="xp-bar-container"><div class="xp-bar-fill" id="ui-xp-bar"></div></div>
                 </div>
             </div>
+
+            <h3 style="margin-bottom: 20px; font-size: 1.3rem;">Missions Disponibles</h3>
+            <div class="level-grid" id="levels-container">
+                </div>
+            
+            <button class="btn btn-outline" style="margin-top: auto; border-color: var(--danger); color: var(--danger);" onclick="resetGame()">Réinitialiser le Jeu</button>
         </div>
 
         <div id="screen-quiz" class="screen">
-            <div style="max-width: 800px; margin: 0 auto; width: 100%;">
-                <div class="top-nav" style="justify-content: space-between;">
-                    <span id="quiz-counter" style="font-weight: 800; font-size: 1.2rem;">Q 1/10</span>
-                    <span class="rank-badge" id="quiz-mode-name">Niveau</span>
-                </div>
-                
-                <div class="timer-bg"><div class="timer-fill" id="timer-bar"></div></div>
-                <div class="question-box" id="quiz-question">Calcul...</div>
-                
-                <div class="ans-grid" id="quiz-answers">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-weight: 800;">
+                <span id="quiz-count" style="color: var(--text-muted);">Q 1/10</span>
+                <span id="quiz-lvl-name" class="text-gradient">Niveau</span>
+            </div>
+            
+            <div class="timer-line"><div class="timer-progress" id="timer-bar"></div></div>
+            
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                <div class="q-box" id="quiz-q">Calcul</div>
+                <div class="ans-grid" id="quiz-options">
                     </div>
             </div>
         </div>
 
-        <div id="screen-result" class="screen">
-            <div style="max-width: 500px; margin: auto; text-align: center; width: 100%;">
-                <h1>Rapport de Mission</h1>
-                
-                <div style="font-size: 5rem; font-weight: 800; color: var(--primary); margin: 30px 0;" id="result-score">8/10</div>
-                <h2 id="result-msg" style="margin-bottom: 10px;">Bravo !</h2>
-                <p style="font-size: 1.2rem; color: var(--success); font-weight: 600; margin-bottom: 40px;" id="result-xp">+ 80 XP</p>
+        <div id="screen-podium" class="screen">
+            <h2 style="text-align: center; font-size: 2rem; margin-bottom: 5px;">Résultats</h2>
+            <p style="text-align: center; color: var(--accent); font-weight: 800;" id="result-user-msg">+100 XP gagnés !</p>
 
-                <button class="btn btn-primary" onclick="showScreen('screen-dashboard')">Retour à la base</button>
-            </div>
-        </div>
-
-        <div id="screen-stats" class="screen">
-            <div style="max-width: 800px; margin: 0 auto; width: 100%;">
-                <div class="top-nav">
-                    <button class="back-btn" onclick="showScreen('screen-dashboard')">←</button>
-                    <h2>Analyses & Statistiques</h2>
+            <div class="podium-wrapper" id="podium-stage">
+                <div class="podium-col rank-2">
+                    <div class="podium-avatar" id="pod-2-avatar" data-score="8">🤖</div>
+                    <div class="podium-step step-2">2</div>
+                    <div style="margin-top: 10px; font-weight: 800; font-size: 0.9rem;" id="pod-2-name">Bot</div>
                 </div>
-
-                <div class="stats-grid">
-                    <div class="stat-box">
-                        <h3 id="stat-games">0</h3>
-                        <p style="color: var(--text-muted);">Parties Jouées</p>
-                    </div>
-                    <div class="stat-box">
-                        <h3 id="stat-winrate">0%</h3>
-                        <p style="color: var(--text-muted);">Taux de Réussite</p>
-                    </div>
-                    <div class="stat-box">
-                        <h3 id="stat-total-correct">0</h3>
-                        <p style="color: var(--text-muted);">Bonnes Réponses</p>
-                    </div>
+                <div class="podium-col rank-1">
+                    <div class="podium-avatar" id="pod-1-avatar" data-score="10" style="font-size: 3.5rem;">👑</div>
+                    <div class="podium-step step-1">1</div>
+                    <div style="margin-top: 10px; font-weight: 800; font-size: 0.9rem; color: var(--gold);" id="pod-1-name">Vainqueur</div>
                 </div>
-
-                <div style="background: var(--bg-card); padding: 20px; border-radius: var(--radius); border: 1px solid var(--border);">
-                    <h3>Historique d'Expérience (XP)</h3>
-                    <p style="color: var(--text-muted); margin-top: 10px;">Le système enregistre chaque point gagné. Centralisation locale active.</p>
+                <div class="podium-col rank-3">
+                    <div class="podium-avatar" id="pod-3-avatar" data-score="6">🤖</div>
+                    <div class="podium-step step-3">3</div>
+                    <div style="margin-top: 10px; font-weight: 800; font-size: 0.9rem;" id="pod-3-name">Bot</div>
                 </div>
             </div>
-        </div>
 
-        <div id="screen-leaderboard" class="screen">
-            <div style="max-width: 800px; margin: 0 auto; width: 100%;">
-                <div class="top-nav">
-                    <button class="back-btn" onclick="showScreen('screen-dashboard')">←</button>
-                    <h2>Classement Centralisé</h2>
+            <div class="leaderboard-list" id="podium-list">
                 </div>
-                <p style="color: var(--text-muted); margin-bottom: 20px;">Tous les profils enregistrés sur cet appareil sont comparés ici.</p>
 
-                <div id="leaderboard-container">
-                    </div>
-            </div>
+            <button class="btn btn-primary" style="margin-top: 30px;" onclick="goToDash()">Continuer</button>
         </div>
 
     </div>
 
     <script>
         /* ==========================================================================
-           1. MOTEUR DE BASE DE DONNÉES (SIMULATION BACKEND)
-           Ce module gère le stockage et centralise tous les profils de cet appareil.
+           1. MOTEUR AUDIO (SYNTHÉTISEUR WEB AUDIO API)
+           Aucun fichier externe requis. Son "Victoire/Tada".
            ========================================================================== */
-        const DatabaseService = {
-            getAllUsers: function() {
-                // Récupère la BDD locale ou crée des "Bots" par défaut pour peupler le serveur
-                const data = localStorage.getItem('mathpro_global_db');
-                if (data) return JSON.parse(data);
-                
-                return [
-                    { id: 'bot1', name: 'Alice (Pro)', avatar: '👩‍💻', xp: 3500, gamesPlayed: 50, correctAnswers: 350 },
-                    { id: 'bot2', name: 'Karim', avatar: '🥷', xp: 1200, gamesPlayed: 20, correctAnswers: 120 },
-                    { id: 'bot3', name: 'Emma', avatar: '👩‍🎓', xp: 850, gamesPlayed: 15, correctAnswers: 85 }
-                ];
-            },
-            saveUser: function(userObj) {
-                let users = this.getAllUsers();
-                const index = users.findIndex(u => u.id === userObj.id);
-                if (index >= 0) {
-                    users[index] = userObj; // Mise à jour
-                } else {
-                    users.push(userObj); // Nouvel utilisateur
-                }
-                localStorage.setItem('mathpro_global_db', JSON.stringify(users));
-                
-                /* * NOTE TECHNIQUE POUR LE FUTUR : 
-                 * C'est ici que tu mettras le code pour envoyer vers Firebase.
-                 * Exemple : fetch('https://ton-projet.firebaseio.com/users.json', { method: 'POST', body: JSON.stringify(userObj) })
-                 */
-            }
-        };
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playVictorySound() {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            
+            // Note 1
+            createBeep(440, now, 0.15); // La
+            // Note 2
+            createBeep(554.37, now + 0.15, 0.15); // Do#
+            // Note 3 (Longue)
+            createBeep(659.25, now + 0.3, 0.6); // Mi
+        }
+
+        function createBeep(freq, time, duration) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            gain.gain.setValueAtTime(0, time);
+            gain.gain.linearRampToValueAtTime(0.3, time + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.01, time + duration);
+            
+            osc.start(time);
+            osc.stop(time + duration);
+        }
+
+        function playErrorSound() {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.3);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        }
 
         /* ==========================================================================
-           2. DONNÉES DU QUIZ (8 Niveaux)
+           2. BASE DE DONNÉES (CORRIGÉE : PLUS DE "A ET C")
            ========================================================================== */
-        const quizDB = [
-            { id: "L1", name: "Échauffement", time: 15, reqXP: 0, qs: [
+        const DB = [
+            { id: "lvl1", n: "Échauffement", t: 15, xp: 0, qs: [
                 {q:"10% de 50", o:["5","50","0.5","15"], a:0}, {q:"50% de 24", o:["10","12","14","20"], a:1},
                 {q:"20% de 40", o:["6","8","10","12"], a:1}, {q:"25% de 100", o:["20","25","30","50"], a:1},
                 {q:"100% de 7", o:["0","70","7","0.7"], a:2}, {q:"6 × 7", o:["42","48","36","54"], a:0},
                 {q:"-2 + 5", o:["-3","3","7","-7"], a:1}, {q:"8²", o:["16","64","80","88"], a:1},
                 {q:"20 ÷ 4", o:["4","5","6","8"], a:1}, {q:"0.5 × 12", o:["6","24","12.5","5"], a:0}
             ]},
-            { id: "L2", name: "Fractions", time: 15, reqXP: 100, qs: [
+            { id: "lvl2", n: "Fractions", t: 15, xp: 100, qs: [
                 {q:"30% de 10", o:["3","6","9","30"], a:0}, {q:"5% de 200", o:["5","10","20","50"], a:1},
                 {q:"15% de 20", o:["2","3","4","5"], a:1}, {q:"20% de 150", o:["20","30","40","50"], a:1},
                 {q:"75% de 8", o:["4","6","7","8"], a:1}, {q:"1/2 + 1/2", o:["1/4","1","2/4","0"], a:1},
-                {q:"1/3 × 3", o:["1","1/9","3/3","A et C"], a:3}, {q:"1 - 1/4", o:["0","3/4","1/4","1.4"], a:1},
-                {q:"Moitié de 1/2", o:["1","1/4","2/2","1/8"], a:1}, {q:"2/5 + 1/5", o:["3/10","1","3/5","0"], a:2}
+                {q:"1/3 × 3", o:["1","1/9","3","0"], a:0}, /* Correction A et C enlevée */
+                {q:"1 - 1/4", o:["0","3/4","1/4","1.4"], a:1}, {q:"Moitié de 1/2", o:["1","1/4","2/2","1/8"], a:1},
+                {q:"2/5 + 1/5", o:["3/10","1","3/5","0"], a:2}
             ]},
-            { id: "L3", name: "Proportions", time: 15, reqXP: 300, qs: [
+            { id: "lvl3", n: "Proportions", t: 15, xp: 300, qs: [
                 {q:"40% de 25", o:["10","12","15","20"], a:0}, {q:"2% de 50", o:["1","2","5","10"], a:0},
                 {q:"110% de 10", o:["10","11","12","110"], a:1}, {q:"20% de 20% de 100", o:["4","20","40","100"], a:0},
                 {q:"-10% sur 30€", o:["27€","28€","3€","33€"], a:0}, {q:"2kg=4€. 3kg=?", o:["5€","6€","8€","12€"], a:1},
-                {q:"Échelle 1/100, 5cm=?", o:["5m","50m","500cm","A et C"], a:3}, {q:"1h=80km. 15min=?", o:["15km","20km","40km","80km"], a:1},
-                {q:"3 stylos=6€. 1 stylo=?", o:["1€","2€","3€","6€"], a:1}, {q:"Échelle 1/1000, 2cm=?", o:["2m","20m","200m","2km"], a:1}
+                {q:"Échelle 1/100, 5cm=?", o:["5m","50m","0.5m","500m"], a:0}, /* Correction A et C enlevée */
+                {q:"1h=80km. 15min=?", o:["15km","20km","40km","80km"], a:1}, {q:"3 stylos=6€. 1 stylo=?", o:["1€","2€","3€","6€"], a:1},
+                {q:"Éch 1/1000, 2cm=?", o:["2m","20m","200m","2km"], a:1}
             ]},
-            { id: "L4", name: "Équations", time: 15, reqXP: 600, qs: [
+            { id: "lvl4", n: "Équations", t: 15, xp: 600, qs: [
                 {q:"60% de 50", o:["20","30","40","60"], a:1}, {q:"150% de 40", o:["50","60","70","100"], a:1},
                 {q:"50% de 50%", o:["25%","50%","100%","0%"], a:0}, {q:"-20% sur 50€", o:["40€","30€","48€","10€"], a:0},
                 {q:"10% de 0.2", o:["0.02","2","0.2","0.1"], a:0}, {q:"3x = 12", o:["3","4","6","9"], a:1},
                 {q:"x + 5 = 11", o:["5","6","7","16"], a:1}, {q:"2x - 1 = 7", o:["3","4","5","8"], a:1},
                 {q:"x/3 = 10", o:["3","13","30","100"], a:2}, {q:"10 - x = 4", o:["6","-6","14","-14"], a:0}
             ]},
-            { id: "L5", name: "Sprint 10s", time: 10, reqXP: 1000, qs: [
+            { id: "lvl5", n: "Sprint 10s", t: 10, xp: 1000, qs: [
                 {q:"10% de 80", o:["8","18","80","0.8"], a:0}, {q:"20% de 60", o:["10","12","14","16"], a:1},
                 {q:"25% de 40", o:["5","10","15","20"], a:1}, {q:"5% de 80", o:["2","4","6","8"], a:1},
                 {q:"30% de 300", o:["30","60","90","120"], a:2}, {q:"9 × 9", o:["72","81","90","99"], a:1},
                 {q:"15 × 11", o:["155","165","175","115"], a:1}, {q:"100 - 64", o:["36","46","26","44"], a:0},
                 {q:"0.25 × 20", o:["4","5","6","10"], a:1}, {q:"11²", o:["111","121","131","144"], a:1}
             ]},
-            { id: "L6", name: "Racines", time: 10, reqXP: 1500, qs: [
-                {q:"50% de 48", o:["20","24","28","32"], a:1}, {q:"1% de 3000", o:["3","30","300","1"], a:1},
-                {q:"20% de 25", o:["4","5","6","12.5"], a:1}, {q:"+10% sur 40€", o:["44€","4€","42€","40.4€"], a:0},
-                {q:"120% de 20", o:["2.4","20","24","44"], a:2}, {q:"√144", o:["10","12","14","16"], a:1},
-                {q:"13²", o:["139","169","196","133"], a:1}, {q:"√64 + √36", o:["10","14","100","16"], a:1},
-                {q:"14²", o:["144","169","196","256"], a:2}, {q:"√0", o:["1","0","-1","Impossible"], a:1}
-            ]},
-            { id: "L7", name: "Puissances", time: 10, reqXP: 2200, qs: [
-                {q:"200% de 35", o:["35","70","135","3.5"], a:1}, {q:"10% de 10% de 50", o:["5","0.5","0.05","50"], a:1},
-                {q:"30% de 40", o:["12","14","16","120"], a:0}, {q:"2% de 100", o:["1","2","5","10"], a:1},
-                {q:"15% de 40", o:["4","6","8","10"], a:1}, {q:"10⁴", o:["40","1000","10000","100000"], a:2},
-                {q:"2⁵", o:["10","16","32","64"], a:2}, {q:"10³ × 10²", o:["10⁶","10⁵","100⁵","100000"], a:1},
-                {q:"4³", o:["12","16","64","256"], a:2}, {q:"7⁰", o:["0","1","7","70"], a:1}
-            ]},
-            { id: "L8", name: "Le Boss Final", time: 10, reqXP: 3000, qs: [
+            { id: "lvl6", n: "Boss Final", t: 10, xp: 2000, qs: [
                 {q:"13% de 100", o:["0.13","1.3","13","130"], a:2}, {q:"20% de 350", o:["50","60","70","80"], a:2},
                 {q:"Augmenter de 200%", o:["× 2","× 3","× 200","× 0"], a:1}, {q:"10% de 0.1", o:["1","0.1","0.01","0.001"], a:2},
                 {q:"0.5% de 400", o:["2","20","200","0.5"], a:0}, {q:"29 × 31", o:["899","901","889","911"], a:0},
-                {q:"1/3 ÷ 1/6", o:["1/18","1/2","2","6"], a:2}, {q:"(x-4)(x+4) si x=5", o:["1","9","16","25"], a:1},
-                {q:"10⁻³", o:["0.1","0.01","0.001","-30"], a:2}, {q:"√72 simplifiée", o:["6√2","2√6","36","8"], a:0}
+                {q:"1/3 ÷ 1/6", o:["1/18","1/2","2","6"], a:2}, {q:"(x-4)(x+4) x=5", o:["1","9","16","25"], a:1},
+                {q:"10⁻³", o:["0.1","0.01","0.001","-30"], a:2}, {q:"√72", o:["6√2","2√6","36","8"], a:0}
             ]}
         ];
 
         const RANKS = [
-            { n: "Novice", xp: 0 }, { n: "Apprenti", xp: 100 }, { n: "Confirmé", xp: 300 },
-            { n: "Expert", xp: 1000 }, { n: "Maître", xp: 2000 }, { n: "Légende", xp: 3500 }
+            {n:"Novice", xp:0}, {n:"Apprenti", xp:100}, {n:"Confirmé", xp:300}, 
+            {n:"Expert", xp:600}, {n:"Maître", xp:1000}, {n:"Légende", xp:2000}
         ];
 
         /* ==========================================================================
-           3. ETAT DE L'APPLICATION
+           3. AUTO-SAVE & ETAT GLOBAL (PERSISTENCE)
            ========================================================================== */
-        let currentUser = null;
-        let activeQuiz = null;
-        let qIndex = 0, score = 0, timer, timeLeft = 0;
-
-        /* ==========================================================================
-           4. LOGIQUE UI & NAVIGATION
-           ========================================================================== */
-        function showScreen(id) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-        }
-
-        let selectedIcon = '👨‍🎓';
-        function selectAvatar(el, icon) {
-            document.querySelectorAll('.avatar-option').forEach(opt => opt.classList.remove('selected'));
-            el.classList.add('selected');
-            selectedIcon = icon;
-        }
-
-        window.onload = () => {
-            const lastSessionId = localStorage.getItem('mathpro_last_user');
-            if (lastSessionId) {
-                const users = DatabaseService.getAllUsers();
-                currentUser = users.find(u => u.id === lastSessionId);
-                if(currentUser) loadDashboard();
-            }
+        let state = {
+            user: { name: "", avatar: "🥷", xp: 0 },
+            bots: [], // Les 4 adversaires IA
+            activeLvl: null, qIndex: 0, score: 0, 
+            screen: 'screen-login'
         };
 
-        function login() {
-            const name = document.getElementById('user-name').value.trim();
-            if(name.length < 2) return alert("Prénom trop court.");
-            
-            // On vérifie si ce nom existe déjà sur ce PC pour recharger le profil, sinon on crée
-            let users = DatabaseService.getAllUsers();
-            let existingUser = users.find(u => u.name.toLowerCase() === name.toLowerCase());
-
-            if (existingUser) {
-                currentUser = existingUser;
-                currentUser.avatar = selectedIcon; // Met à jour l'avatar si changé
-            } else {
-                currentUser = {
-                    id: 'user_' + Date.now(),
-                    name: name,
-                    avatar: selectedIcon,
-                    xp: 0,
-                    gamesPlayed: 0,
-                    correctAnswers: 0
-                };
+        function saveState() { localStorage.setItem('mathpro_v4', JSON.stringify(state)); }
+        
+        function loadState() {
+            const d = localStorage.getItem('mathpro_v4');
+            if(d) {
+                state = JSON.parse(d);
+                if(state.activeLvl) resumeQuiz(); // Reprise exacte là où l'élève a quitté
+                else if(state.user.name) goToDash();
             }
-            
-            DatabaseService.saveUser(currentUser);
-            localStorage.setItem('mathpro_last_user', currentUser.id);
-            loadDashboard();
         }
 
-        function switchProfile() {
-            localStorage.removeItem('mathpro_last_user');
-            currentUser = null;
-            document.getElementById('user-name').value = '';
-            showScreen('screen-login');
+        // Création de 4 Bots IA qui vont vivre et évoluer avec l'élève
+        function generateBots() {
+            const noms = ["Alice", "Thomas", "Karim", "Emma", "Lucas", "Chloé"];
+            const avs = ["🤖", "👾", "👽", "👻", "🤡", "🤖"];
+            let bots = [];
+            for(let i=0; i<4; i++) {
+                bots.push({
+                    name: noms[i], avatar: avs[i], xp: 0, 
+                    skill: 0.5 + (Math.random() * 0.4) // Taux de réussite entre 50% et 90%
+                });
+            }
+            return bots;
         }
 
         /* ==========================================================================
-           5. DASHBOARD & NIVEAUX
+           4. LOGIQUE DES ÉCRANS
            ========================================================================== */
+        function switchScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            state.screen = id; saveState();
+        }
+
+        let selAva = '🥷';
+        function pickAvatar(el, a) {
+            document.querySelectorAll('.avatar-opt').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected'); selAva = a;
+        }
+
+        function initApp() {
+            const nom = document.getElementById('input-name').value.trim();
+            if(nom.length < 2) return alert("Prénom requis !");
+            state.user.name = nom; state.user.avatar = selAva;
+            state.bots = generateBots();
+            saveState();
+            goToDash();
+        }
+
         function getRank(xp) {
-            let rank = RANKS[0].n;
-            for(let i=RANKS.length-1; i>=0; i--) { if(xp >= RANKS[i].xp) return RANKS[i].n; }
-            return rank;
+            for(let i=RANKS.length-1; i>=0; i--) if(xp >= RANKS[i].xp) return RANKS[i].n;
+            return RANKS[0].n;
         }
 
-        function loadDashboard() {
-            document.getElementById('dash-name').innerText = currentUser.name;
-            document.getElementById('dash-avatar').innerText = currentUser.avatar;
-            document.getElementById('dash-rank').innerText = getRank(currentUser.xp);
+        function goToDash() {
+            state.activeLvl = null; saveState();
+            document.getElementById('ui-name').innerText = state.user.name;
+            document.getElementById('ui-avatar').innerText = state.user.avatar;
+            document.getElementById('ui-rank').innerText = getRank(state.user.xp);
+            document.getElementById('ui-xp').innerText = state.user.xp + " XP";
+            
+            // Bar XP
+            let cRank = RANKS.findIndex(r => r.n === getRank(state.user.xp));
+            let nRank = RANKS[cRank+1];
+            let pct = nRank ? ((state.user.xp - RANKS[cRank].xp) / (nRank.xp - RANKS[cRank].xp)) * 100 : 100;
+            document.getElementById('ui-xp-bar').style.width = pct + "%";
 
-            // Barre XP
-            let currRankIdx = RANKS.findIndex(r => r.n === getRank(currentUser.xp));
-            let nextRank = RANKS[currRankIdx + 1];
-            if (nextRank) {
-                let xpInLevel = currentUser.xp - RANKS[currRankIdx].xp;
-                let xpReq = nextRank.xp - RANKS[currRankIdx].xp;
-                document.getElementById('dash-xp-bar').style.width = `${(xpInLevel / xpReq) * 100}%`;
-                document.getElementById('dash-xp-text').innerText = `${currentUser.xp} / ${nextRank.xp} XP`;
-            } else {
-                document.getElementById('dash-xp-bar').style.width = `100%`;
-                document.getElementById('dash-xp-text').innerText = `Niveau Max !`;
-            }
-
-            // Générer Niveaux
-            const container = document.getElementById('levels-container');
-            container.innerHTML = '';
-            quizDB.forEach(lvl => {
-                const isLocked = currentUser.xp < lvl.reqXP;
-                const card = document.createElement('div');
-                card.className = `level-card ${isLocked ? 'locked' : ''}`;
-                if(!isLocked) card.onclick = () => startQuiz(lvl);
-                
-                card.innerHTML = `
-                    <div>
-                        <h3 style="margin-bottom:5px;">${isLocked ? '🔒 ' : ''}${lvl.name}</h3>
-                        <p style="color:var(--text-muted); font-size:0.9rem;">${isLocked ? `Requis: ${lvl.reqXP} XP` : '10 Questions'}</p>
-                    </div>
-                    <span class="rank-badge" style="background:var(--primary-light);">⏱ ${lvl.time}s</span>
-                `;
-                container.appendChild(card);
+            // Niveaux
+            const lc = document.getElementById('levels-container'); lc.innerHTML = '';
+            DB.forEach(l => {
+                const lock = state.user.xp < l.xp;
+                lc.innerHTML += `
+                    <div class="glass-card level-card ${lock ? 'locked' : ''}" ${!lock ? `onclick="startQ('${l.id}')"` : ''}>
+                        <div style="display:flex; align-items:center;">
+                            <div class="level-icon">${lock ? '🔒' : '🎯'}</div>
+                            <div>
+                                <h3 style="font-size:1.1rem; margin-bottom:2px;">${l.n}</h3>
+                                <div style="font-size:0.8rem; color:var(--text-muted);">${lock ? `Déblocage: ${l.xp} XP` : `10 Questions • ${l.t}s`}</div>
+                            </div>
+                        </div>
+                    </div>`;
             });
+            switchScreen('screen-dashboard');
+        }
 
-            showScreen('screen-dashboard');
+        function resetGame() {
+            if(confirm("Tout effacer ?")) { localStorage.removeItem('mathpro_v4'); location.reload(); }
         }
 
         /* ==========================================================================
-           6. MOTEUR DE JEU (QUIZ)
+           5. QUIZ ENGINE & AUTO-SAVE
            ========================================================================== */
-        function startQuiz(lvl) {
-            activeQuiz = lvl; qIndex = 0; score = 0;
-            document.getElementById('quiz-mode-name').innerText = lvl.name;
-            showScreen('screen-quiz');
-            loadQ();
+        let timerInt;
+        
+        function startQ(lvlId) {
+            state.activeLvl = lvlId; state.qIndex = 0; state.score = 0; saveState();
+            resumeQuiz();
         }
 
-        function loadQ() {
-            clearInterval(timer);
-            const q = activeQuiz.qs[qIndex];
-            document.getElementById('quiz-counter').innerText = `Q ${qIndex + 1}/10`;
-            document.getElementById('quiz-question').innerText = q.q;
+        function resumeQuiz() {
+            const l = DB.find(x => x.id === state.activeLvl);
+            document.getElementById('quiz-lvl-name').innerText = l.n;
+            switchScreen('screen-quiz');
+            renderQ();
+        }
+
+        function renderQ() {
+            clearInterval(timerInt);
+            const l = DB.find(x => x.id === state.activeLvl);
+            const q = l.qs[state.qIndex];
             
-            const grid = document.getElementById('quiz-answers');
-            grid.innerHTML = '';
+            document.getElementById('quiz-count').innerText = `Q ${state.qIndex + 1}/10`;
+            document.getElementById('quiz-q').innerText = q.q;
+            
+            const grid = document.getElementById('quiz-options'); grid.innerHTML = '';
             q.o.forEach((opt, idx) => {
                 const b = document.createElement('button');
                 b.className = 'btn ans-btn'; b.innerText = opt;
-                b.onclick = () => checkAns(idx, b);
+                b.onclick = () => checkAns(idx, b, q.a);
                 grid.appendChild(b);
             });
-            startTimer();
-        }
-
-        function startTimer() {
-            const bar = document.getElementById('timer-bar');
-            bar.style.transition = 'none'; bar.style.width = '100%'; bar.style.backgroundColor = 'var(--success)';
-            void bar.offsetWidth;
-            bar.style.transition = 'width 0.1s linear, background-color 0.3s';
             
-            let w = 100, step = 100 / (activeQuiz.time * 10);
-            timer = setInterval(() => {
+            // Animation Timer
+            const bar = document.getElementById('timer-bar');
+            bar.style.transition = 'none'; bar.style.width = '100%'; bar.style.backgroundColor = 'var(--accent)';
+            void bar.offsetWidth; bar.style.transition = 'width 0.1s linear, background-color 0.3s';
+            
+            let w = 100, step = 100 / (l.t * 10);
+            timerInt = setInterval(() => {
                 w -= step; bar.style.width = w + '%';
-                if(w <= 40) bar.style.backgroundColor = 'var(--primary)';
-                if(w <= 15) bar.style.backgroundColor = 'var(--danger)';
-                if(w <= 0) { clearInterval(timer); showCorrect(); setTimeout(nextQ, 1000); }
+                if(w < 40) bar.style.backgroundColor = 'var(--gold)';
+                if(w < 15) bar.style.backgroundColor = 'var(--danger)';
+                if(w <= 0) { clearInterval(timerInt); playErrorSound(); forceCorrect(q.a); setTimeout(nextQ, 1200); }
             }, 100);
         }
 
-        function checkAns(idx, btn) {
-            clearInterval(timer);
+        function checkAns(idx, btn, correctIdx) {
+            clearInterval(timerInt);
             document.querySelectorAll('.ans-btn').forEach(b => b.disabled = true);
-            if (idx === activeQuiz.qs[qIndex].a) { btn.classList.add('correct'); score++; currentUser.correctAnswers++; }
-            else { btn.classList.add('wrong'); showCorrect(); }
-            setTimeout(nextQ, 1000);
+            
+            if(idx === correctIdx) {
+                btn.classList.add('correct'); state.score++;
+                // Micro son de succès
+                if(audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator(); osc.frequency.value = 600;
+                osc.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+            } else {
+                btn.classList.add('wrong'); playErrorSound(); forceCorrect(correctIdx);
+            }
+            saveState(); setTimeout(nextQ, 1200);
         }
 
-        function showCorrect() {
-            document.querySelectorAll('.ans-btn')[activeQuiz.qs[qIndex].a].classList.add('correct');
-        }
+        function forceCorrect(idx) { document.querySelectorAll('.ans-btn')[idx].classList.add('correct'); }
 
         function nextQ() {
-            qIndex++;
-            if (qIndex < activeQuiz.qs.length) loadQ();
-            else endQuiz();
-        }
-
-        function endQuiz() {
-            currentUser.gamesPlayed++;
-            let xpGained = score * 15; // Boost XP
-            if(score === 10) xpGained += 50; // Bonus Parfait
-            
-            currentUser.xp += xpGained;
-            DatabaseService.saveUser(currentUser); // Synchronisation Locale Globale !
-            
-            document.getElementById('result-score').innerText = `${score}/10`;
-            document.getElementById('result-xp').innerText = `+ ${xpGained} XP`;
-            document.getElementById('result-msg').innerText = score >= 8 ? "Excellent !" : score >= 5 ? "Pas mal !" : "Il faut réviser !";
-            
-            showScreen('screen-result');
+            state.qIndex++; saveState();
+            if(state.qIndex < 10) renderQ(); else calcResults();
         }
 
         /* ==========================================================================
-           7. STATISTIQUES & CLASSEMENT CENTRALISÉ
+           6. COMPÉTITION IA & PODIUM ANIMÉ
            ========================================================================== */
-        function loadStats() {
-            document.getElementById('stat-games').innerText = currentUser.gamesPlayed;
-            document.getElementById('stat-total-correct').innerText = currentUser.correctAnswers;
-            
-            let totalQ = currentUser.gamesPlayed * 10;
-            let winrate = totalQ === 0 ? 0 : Math.round((currentUser.correctAnswers / totalQ) * 100);
-            document.getElementById('stat-winrate').innerText = `${winrate}%`;
-        }
+        function calcResults() {
+            // XP du joueur
+            let xpGained = state.score * 15 + (state.score === 10 ? 50 : 0);
+            state.user.xp += xpGained;
 
-        function loadLeaderboard() {
-            const container = document.getElementById('leaderboard-container');
-            container.innerHTML = '';
-            
-            // Récupérer TOUS les joueurs du "serveur" local
-            let allPlayers = DatabaseService.getAllUsers();
-            allPlayers.sort((a, b) => b.xp - a.xp); // Tri par XP décroissant
+            // Création du tableau de classement pour CETTE partie
+            let matchPlayers = [ { ...state.user, matchScore: state.score, isMe: true } ];
 
-            allPlayers.forEach((p, i) => {
-                const div = document.createElement('div');
-                div.className = `leader-item ${p.id === currentUser.id ? 'is-me' : ''}`;
+            // Simulation des 4 Bots
+            state.bots.forEach(b => {
+                // Le bot fait un score basé sur son skill (10 questions max)
+                let bScore = 0;
+                for(let i=0; i<10; i++) if(Math.random() < b.skill) bScore++;
                 
-                let rankVisual = `#${i + 1}`;
-                if(i === 0) rankVisual = "🥇"; if(i === 1) rankVisual = "🥈"; if(i === 2) rankVisual = "🥉";
-
-                div.innerHTML = `
-                    <div style="display:flex; align-items:center; gap:15px;">
-                        <span style="font-weight:800; font-size:1.2rem; width:30px; color:var(--text-muted);">${rankVisual}</span>
-                        <span style="font-size:1.8rem;">${p.avatar}</span>
-                        <span style="font-weight:600;">${p.name}</span>
-                        <span class="rank-badge" style="font-size:0.7rem; padding: 2px 8px;">${getRank(p.xp)}</span>
-                    </div>
-                    <div style="font-weight:800; color:var(--primary); font-size:1.2rem;">${p.xp} XP</div>
-                `;
-                container.appendChild(div);
+                b.xp += (bScore * 15); // Le bot gagne de l'XP de son côté
+                matchPlayers.push({ ...b, matchScore: bScore, isMe: false });
             });
+
+            saveState(); // Sauvegarde finale
+
+            // Tri par score (et XP en cas d'égalité)
+            matchPlayers.sort((a, b) => b.matchScore - a.matchScore || b.xp - a.xp);
+
+            // Préparation de l'écran Podium
+            document.getElementById('result-user-msg').innerText = `${state.score}/10 • +${xpGained} XP`;
+            
+            // Placement du Top 3
+            setupPodiumCol(1, matchPlayers[0]);
+            setupPodiumCol(2, matchPlayers[1]);
+            setupPodiumCol(3, matchPlayers[2]);
+
+            // Placement 4ème et 5ème
+            const list = document.getElementById('podium-list'); list.innerHTML = '';
+            for(let i=3; i<5; i++) {
+                let p = matchPlayers[i];
+                list.innerHTML += `
+                    <div class="list-item ${p.isMe ? 'is-me' : ''}">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span style="font-weight:800; color:var(--text-muted);">#${i+1}</span>
+                            <span style="font-size:1.5rem;">${p.avatar}</span>
+                            <span style="font-weight:600;">${p.name} ${p.isMe ? '(Toi)' : ''}</span>
+                        </div>
+                        <span style="font-weight:800;">${p.matchScore}/10</span>
+                    </div>`;
+            }
+
+            switchScreen('screen-podium');
+            
+            // Déclenchement Animation et Son
+            setTimeout(() => {
+                document.getElementById('screen-podium').classList.add('show-podium');
+                playVictorySound();
+            }, 100);
         }
+
+        function setupPodiumCol(rank, p) {
+            document.getElementById(`pod-${rank}-avatar`).innerText = p.avatar;
+            document.getElementById(`pod-${rank}-avatar`).setAttribute('data-score', p.matchScore);
+            document.getElementById(`pod-${rank}-name`).innerText = p.name + (p.isMe ? " (Toi)" : "");
+            document.getElementById(`pod-${rank}-name`).style.color = p.isMe ? "var(--primary)" : (rank===1 ? "var(--gold)" : "white");
+        }
+
+        // Lancement initial
+        window.onload = loadState;
+
     </script>
 </body>
 </html>
