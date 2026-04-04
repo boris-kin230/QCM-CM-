@@ -2,748 +2,482 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="author" content="Boris KINNOUEZAN">
-    <title>Math Mastery - By Boris KINNOUEZAN</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathQuest - Édition Ultime</title>
     <style>
-        /* ==========================================================================
-           1. VARIABLES & RESET GLOBAUX
-           ========================================================================== */
         :root {
-            --primary: #FFB300;       
-            --primary-dark: #FF8F00;
-            --primary-light: #FFECB3;
-            --secondary: #1E272E;     
-            --accent: #0FB9B1;
-            --bg-color: #F4F6F7;
-            --success: #20BF6B;
-            --danger: #EB3B5A;
-            --card-bg: rgba(255, 255, 255, 0.9);
-            --shadow-sm: 0 4px 10px rgba(0,0,0,0.08);
-            --shadow-lg: 0 15px 35px rgba(0,0,0,0.15);
-            --radius-lg: 30px;
-            --radius-md: 20px;
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --bg: #1e272e;
+            --surface: #2d3436;
+            --text: #dfe6e9;
+            --success: #00b894;
+            --danger: #d63031;
         }
 
         * {
-            box-sizing: border-box; margin: 0; padding: 0;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none; -webkit-user-select: none;
-            font-family: 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
-        html, body {
-            width: 100vw; height: 100dvh;
-            overflow: hidden; position: fixed;
-            background-color: var(--bg-color); touch-action: none; 
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
         }
 
-        /* ==========================================================================
-           2. ARRIÈRE-PLAN VIVANT & ANIMÉ
-           ========================================================================== */
-        .bg-layer {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(135deg, #FFFFFF 0%, #FFF3E0 100%); z-index: -3;
+        nav {
+            background-color: var(--surface);
+            width: 100%;
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            flex-wrap: wrap;
         }
 
-        .bg-shapes {
-            position: absolute; width: 100%; height: 100%; z-index: -2; overflow: hidden;
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-weight: bold;
         }
 
-        .shape {
-            position: absolute; background: rgba(255, 179, 0, 0.1);
-            border-radius: 50%; animation: float 15s infinite linear;
+        button:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
         }
 
-        @keyframes float {
-            0% { transform: translateY(100vh) scale(1) rotate(0deg); opacity: 0; }
-            20% { opacity: 1; }
-            80% { opacity: 1; }
-            100% { transform: translateY(-20vh) scale(1.5) rotate(360deg); opacity: 0; }
+        .container {
+            width: 90%;
+            max-width: 800px;
+            margin-top: 2rem;
+            background-color: var(--surface);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            display: none;
         }
 
-        /* ==========================================================================
-           3. STRUCTURE DE L'APPLICATION (MOBILE FIRST)
-           ========================================================================== */
-        #app {
-            width: 100%; max-width: 430px; height: 100%; margin: 0 auto;
-            position: relative; display: flex; flex-direction: column;
-            background: transparent; box-shadow: 0 0 50px rgba(0,0,0,0.1);
+        .active-section { display: block; }
+
+        h2 { text-align: center; margin-bottom: 1.5rem; color: var(--secondary); }
+
+        /* Quiz */
+        .question-card {
+            background: #353b48;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .options-grid button { background-color: #2f3640; border: 1px solid var(--primary); }
+        .options-grid button:hover { background-color: var(--primary); }
+
+        /* Missions */
+        .mission {
+            background: #353b48;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--primary);
+        }
+        .mission.completed { border-left-color: var(--success); opacity: 0.7; }
+
+        /* Classement */
+        .ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .ranking-table th, .ranking-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #718093;
+        }
+        .ranking-table tr.current-user {
+            background-color: rgba(108, 92, 231, 0.2);
+            font-weight: bold;
         }
 
-        .screen {
-            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-            display: none; flex-direction: column; padding: 6%; z-index: 10;
+        /* Profil */
+        .profile-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .avatar-display {
+            font-size: 5rem;
+            background: #353b48;
+            border-radius: 50%;
+            width: 120px;
+            height: 120px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            border: 3px solid var(--primary);
+        }
+        .avatars-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .avatar-option {
+            font-size: 2.5rem;
+            background: #353b48;
+            border: none;
+            border-radius: 10px;
+            padding: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .avatar-option:hover, .avatar-option.selected {
+            background: var(--primary);
+            transform: scale(1.1);
         }
 
-        .screen.active { display: flex; animation: slideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
-        .screen.exit { animation: slideOut 0.4s ease-in forwards; }
-
-        @keyframes slideIn { from { transform: scale(0.9) translateY(40px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
-        @keyframes slideOut { from { transform: scale(1) translateY(0); opacity: 1; } to { transform: scale(1.05) translateY(-40px); opacity: 0; } }
-
-        /* ==========================================================================
-           4. COMPOSANTS UI RÉUTILISABLES
-           ========================================================================== */
-        h1, h2, h3 { color: var(--secondary); }
-        
-        .glass {
-            background: var(--card-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            border-radius: var(--radius-lg); padding: 25px; box-shadow: var(--shadow-lg);
-            border: 1px solid rgba(255,255,255,0.8); margin-bottom: 20px;
+        .stats-box {
+            display: flex;
+            justify-content: space-around;
+            background: #353b48;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
         }
-
-        .header-nav { display: flex; align-items: center; margin-bottom: 25px; padding-top: 10px; }
-        .btn-back {
-            background: white; border: none; width: 45px; height: 45px; border-radius: 15px;
-            font-size: 1.2rem; box-shadow: var(--shadow-sm); cursor: pointer;
-        }
-        .header-title { flex: 1; text-align: center; font-size: 1.4rem; font-weight: 800; padding-right: 45px; }
-
-        .btn {
-            width: 100%; padding: 18px; border-radius: 20px; border: none; font-size: 1.2rem;
-            font-weight: 800; color: white; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            box-shadow: 0 8px 0 #D48806, 0 15px 20px rgba(255, 143, 0, 0.4); cursor: pointer;
-            transition: all 0.1s ease; text-transform: uppercase; letter-spacing: 1px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
-        }
-        .btn:active { transform: translateY(8px); box-shadow: 0 0 0 #D48806, 0 5px 10px rgba(255, 143, 0, 0.4); }
-
-        .btn-secondary { background: var(--secondary); box-shadow: 0 8px 0 #0d1418; color: white; }
-        .btn-secondary:active { box-shadow: 0 0 0 #0d1418; }
-
-        input[type="text"] {
-            width: 100%; padding: 20px; border-radius: 18px; border: 2px solid transparent;
-            background: #f0f3f5; font-size: 1.3rem; text-align: center; font-weight: bold;
-            color: var(--secondary); outline: none; margin-bottom: 20px; -webkit-user-select: text; user-select: text;
-        }
-        input[type="text"]:focus { border-color: var(--primary); background: white; }
-
-        .author-tag {
-            text-align: center; color: var(--secondary); font-weight: 800; font-size: 0.9rem;
-            opacity: 0.6; margin-top: auto; padding: 20px 0;
-        }
-
-        /* ==========================================================================
-           5. SÉLECTION AVATARS
-           ========================================================================== */
-        .avatar-grid {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 30px;
-        }
-        .avatar-item {
-            aspect-ratio: 1; background: white; border-radius: 20px; display: flex;
-            justify-content: center; align-items: center; font-size: 3rem;
-            box-shadow: var(--shadow-sm); border: 3px solid transparent; transition: 0.2s;
-        }
-        .avatar-item.selected { border-color: var(--primary); transform: scale(1.1); box-shadow: 0 10px 20px rgba(255,179,0,0.3); }
-
-        /* ==========================================================================
-           6. MENU HOME & CARTE DES NIVEAUX (SECTIONS)
-           ========================================================================== */
-        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
-        .menu-btn {
-            background: white; border-radius: 20px; padding: 20px 10px; text-align: center;
-            box-shadow: var(--shadow-sm); border: 2px solid #eee; cursor: pointer;
-        }
-        .menu-btn:active { transform: scale(0.95); }
-        .menu-icon { font-size: 2.5rem; display: block; margin-bottom: 8px; }
-
-        /* Map des niveaux */
-        .level-list { display: flex; flex-direction: column; gap: 15px; overflow-y: auto; padding-bottom: 30px; }
-        .level-card {
-            background: white; border-radius: 20px; padding: 20px; display: flex; align-items: center;
-            box-shadow: var(--shadow-sm); border: 2px solid transparent; transition: 0.3s; cursor: pointer;
-        }
-        .level-card.locked { opacity: 0.6; filter: grayscale(1); pointer-events: none; }
-        .level-card.unlocked { border-color: var(--primary); }
-        .level-num { 
-            width: 50px; height: 50px; background: var(--primary-light); color: var(--primary-dark);
-            border-radius: 15px; display: flex; justify-content: center; align-items: center;
-            font-size: 1.5rem; font-weight: 900; margin-right: 15px;
-        }
-        .level-info { flex: 1; }
-        .level-title { font-weight: 800; font-size: 1.2rem; color: var(--secondary); }
-        .level-sub { font-size: 0.85rem; color: #7f8c8d; font-weight: bold; }
-        .level-status { font-size: 1.5rem; }
-
-        /* ==========================================================================
-           7. INTERFACE DE JEU (QCM, CHRONO PAR QUESTION)
-           ========================================================================== */
-        .progress-container { width: 100%; background: #eee; height: 10px; border-radius: 5px; margin: 15px 0; overflow: hidden; }
-        .progress-bar { height: 100%; background: var(--primary); width: 10%; transition: width 0.3s ease; }
-
-        .game-header { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
-        
-        .timer-circle {
-            width: 70px; height: 70px; position: relative; display: flex; justify-content: center; align-items: center;
-        }
-        .timer-svg { transform: rotate(-90deg); width: 100%; height: 100%; position: absolute; }
-        .timer-bg { fill: none; stroke: #eee; stroke-width: 6; }
-        .timer-prog {
-            fill: none; stroke: var(--primary); stroke-width: 6; stroke-linecap: round;
-            stroke-dasharray: 200; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear, stroke 0.3s;
-        }
-        .timer-txt { font-size: 1.5rem; font-weight: 900; color: var(--secondary); z-index: 2; }
-
-        .q-box { text-align: center; margin: 20px 0 30px; }
-        .q-text { font-size: 2.8rem; font-weight: 900; color: var(--secondary); letter-spacing: -1px; }
-
-        .qcm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: auto; }
-        .qcm-btn {
-            background: white; border: 3px solid #eee; border-radius: 20px; padding: 25px 10px;
-            font-size: 1.6rem; font-weight: 900; color: var(--secondary); box-shadow: var(--shadow-sm);
-            transition: 0.2s; cursor: pointer;
-        }
-        .qcm-btn:active { transform: scale(0.92); }
-        .qcm-btn.correct { background: var(--success); border-color: var(--success); color: white; transform: scale(1.05); }
-        .qcm-btn.wrong { background: var(--danger); border-color: var(--danger); color: white; animation: shake 0.4s; }
-
-        @keyframes shake { 0%, 100%{transform:translateX(0);} 25%{transform:translateX(-10px);} 75%{transform:translateX(10px);} }
-
-        /* ==========================================================================
-           8. RÉSULTATS & AUTRES MENUS
-           ========================================================================== */
-        .stars-container { display: flex; justify-content: center; gap: 10px; margin: 20px 0; font-size: 4rem; }
-        .star { opacity: 0.2; transform: scale(0.5); transition: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); filter: grayscale(1); }
-        .star.won { opacity: 1; transform: scale(1); filter: grayscale(0); }
-
-        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .stat-box { background: white; padding: 20px; border-radius: 20px; text-align: center; border-bottom: 4px solid var(--primary); }
-        .stat-val { font-size: 2.2rem; font-weight: 900; color: var(--secondary); }
-        
-        /* Particle Canvas */
-        #fx-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 100; pointer-events: none; }
-
     </style>
 </head>
 <body>
 
-    <div class="bg-layer">
-        <div class="bg-shapes" id="bg-shapes"></div>
-    </div>
-    <canvas id="fx-canvas"></canvas>
+    <nav>
+        <button onclick="showSection('quiz')">🎮 Jouer</button>
+        <button onclick="showSection('missions')">🎯 Missions</button>
+        <button onclick="showSection('classement')">🏆 Classement</button>
+        <button onclick="showSection('profil')">👤 Profil</button>
+    </nav>
 
-    <div id="app">
-
-        <div id="screen-login" class="screen active">
-            <div style="text-align: center; margin-top: 40px;">
-                <div style="font-size: 6rem; animation: bounce 2s infinite;">🔥</div>
-                <h1 style="font-size: 2.8rem; margin-top: 10px; line-height: 1;">MATH<br><span style="color:var(--primary-dark)">MASTERY</span></h1>
-                <p style="font-weight: bold; color: #7f8c8d; margin-top: 10px;">Le Défi Ultime de 3ème</p>
-            </div>
-            
-            <div class="glass" style="margin-top: 40px;">
-                <label style="display:block; text-align:center; font-weight: 800; margin-bottom: 15px;">TON PSEUDO</label>
-                <input type="text" id="input-pseudo" placeholder="Ex: NinjaMaths" maxlength="12">
-                <button class="btn" onclick="Game.goToAvatar()">SUIVANT</button>
-            </div>
-            
-            <div class="author-tag">Développé par Boris KINNOUEZAN</div>
+    <div id="quiz" class="container active-section">
+        <h2>Entraînement</h2>
+        <div id="quiz-content">
+            <button onclick="startQuiz()" style="width: 100%; padding: 15px; font-size: 1.2rem;">Lancer une série de 10 questions</button>
         </div>
-
-        <div id="screen-avatar" class="screen">
-            <div class="header-nav">
-                <button class="btn-back" onclick="Game.nav('screen-login')">←</button>
-                <h2 class="header-title">Ton Avatar</h2>
-            </div>
-            
-            <div class="avatar-grid" id="avatar-grid-container">
-            </div>
-            
-            <button class="btn" onclick="Game.login()">C'EST PARTI !</button>
-            <div class="author-tag">Développé par Boris KINNOUEZAN</div>
-        </div>
-
-        <div id="screen-home" class="screen">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; margin-bottom: 30px;">
-                <div>
-                    <h2 style="font-size: 1.5rem; color: #7f8c8d;">Salut,</h2>
-                    <h2 style="font-size: 2.2rem; font-weight: 900;" id="ui-pseudo">Joueur</h2>
-                </div>
-                <div id="ui-avatar-display" style="font-size: 3.5rem; background: white; border-radius: 50%; padding: 10px; box-shadow: var(--shadow-sm); border: 2px solid var(--primary);">🦁</div>
-            </div>
-
-            <button class="btn" style="font-size: 1.5rem; padding: 25px;" onclick="Game.nav('screen-levels')">🚀 JOUER MAINTENANT</button>
-
-            <div class="menu-grid">
-                <div class="menu-btn" onclick="Game.nav('screen-leaderboard')">
-                    <span class="menu-icon">🏆</span><b>Classement</b>
-                </div>
-                <div class="menu-btn" onclick="Game.nav('screen-stats')">
-                    <span class="menu-icon">📊</span><b>Statistiques</b>
-                </div>
-                <div class="menu-btn" onclick="Game.nav('screen-missions')">
-                    <span class="menu-icon">🎯</span><b>Missions</b>
-                </div>
-                <div class="menu-btn" onclick="Game.nav('screen-shop')">
-                    <span class="menu-icon">🛍️</span><b>Boutique</b>
-                </div>
-                <div class="menu-btn" onclick="Game.nav('screen-profile')">
-                    <span class="menu-icon">⚙️</span><b>Profil</b>
-                </div>
-            </div>
-            <div class="author-tag" style="margin-top:20px;">Code by Boris KINNOUEZAN</div>
-        </div>
-
-        <div id="screen-levels" class="screen">
-            <div class="header-nav">
-                <button class="btn-back" onclick="Game.nav('screen-home')">←</button>
-                <h2 class="header-title">Sélection du Niveau</h2>
-            </div>
-            <p style="text-align: center; margin-bottom: 20px; font-weight: bold; color: #7f8c8d;">Obtiens 50% (5/10) pour débloquer le suivant.</p>
-            
-            <div class="level-list" id="ui-level-list">
-            </div>
-        </div>
-
-        <div id="screen-game" class="screen" style="padding-bottom: 0;">
-            <div class="game-header">
-                <div style="background: var(--secondary); color: white; padding: 8px 15px; border-radius: 15px;" id="ui-game-section">Section 1</div>
-                <div class="timer-circle">
-                    <svg class="timer-svg" viewBox="0 0 80 80">
-                        <circle class="timer-bg" cx="40" cy="40" r="35"></circle>
-                        <circle class="timer-prog" id="ui-timer-ring" cx="40" cy="40" r="35"></circle>
-                    </svg>
-                    <div class="timer-txt" id="ui-timer-text">20</div>
-                </div>
-            </div>
-
-            <div class="progress-container">
-                <div class="progress-bar" id="ui-progress"></div>
-            </div>
-            <div style="text-align: center; font-weight: bold; color: #7f8c8d; margin-bottom: 20px;">Question <span id="ui-q-num">1</span> / 10</div>
-
-            <div class="glass q-box">
-                <div class="q-text" id="ui-question">50% de 200</div>
-            </div>
-
-            <div class="qcm-grid" id="ui-qcm-grid">
-            </div>
-        </div>
-
-        <div id="screen-result" class="screen">
-            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-                <h1 style="font-size: 2.5rem; text-align: center;" id="res-title">Section Terminée</h1>
-                
-                <div class="stars-container" id="res-stars">
-                    <div class="star" id="star-1">⭐</div>
-                    <div class="star" id="star-2">⭐</div>
-                    <div class="star" id="star-3">⭐</div>
-                </div>
-
-                <div class="glass" style="width: 100%; text-align: center;">
-                    <div style="font-size: 5rem; font-weight: 900; color: var(--primary-dark);" id="res-score">7/10</div>
-                    <div style="font-weight: 800; color: var(--secondary); margin-top: 10px; font-size: 1.2rem;" id="res-msg">Niveau Suivant Débloqué !</div>
-                </div>
-                
-                <button class="btn" style="margin-bottom: 15px;" onclick="Game.nav('screen-levels')">CONTINUER</button>
-                <button class="btn btn-secondary" onclick="Game.nav('screen-home')">MENU PRINCIPAL</button>
-            </div>
-        </div>
-
-        <div id="screen-leaderboard" class="screen">
-            <div class="header-nav"><button class="btn-back" onclick="Game.nav('screen-home')">←</button><h2 class="header-title">Top Joueurs</h2></div>
-            <div class="glass" style="flex:1; overflow-y:auto;" id="ui-lead-list"></div>
-        </div>
-
-        <div id="screen-stats" class="screen">
-            <div class="header-nav"><button class="btn-back" onclick="Game.nav('screen-home')">←</button><h2 class="header-title">Statistiques</h2></div>
-            <div class="stat-grid">
-                <div class="stat-box"><div class="stat-val" id="stat-played">0</div><b>Parties Jouées</b></div>
-                <div class="stat-box"><div class="stat-val" id="stat-correct">0</div><b>Réponses Justes</b></div>
-                <div class="stat-box"><div class="stat-val" id="stat-accuracy">0%</div><b>Précision</b></div>
-                <div class="stat-box"><div class="stat-val" style="color:var(--primary)">PRO</div><b>Ligue</b></div>
-            </div>
-        </div>
-
-        <div id="screen-missions" class="screen">
-            <div class="header-nav"><button class="btn-back" onclick="Game.nav('screen-home')">←</button><h2 class="header-title">Missions du Jour</h2></div>
-            <div class="glass"><h3>🎯 Finir la Section 3</h3><p style="color:#7f8c8d; margin-top:5px;">Récompense : 500 Pièces</p><progress value="0" max="1" style="width:100%; margin-top:10px;"></progress></div>
-            <div class="glass"><h3>⚡ 50 Bonnes Réponses</h3><p style="color:#7f8c8d; margin-top:5px;">Récompense : Titre 'Génie'</p><progress value="12" max="50" style="width:100%; margin-top:10px;"></progress></div>
-        </div>
-
-        <div id="screen-shop" class="screen">
-            <div class="header-nav"><button class="btn-back" onclick="Game.nav('screen-home')">←</button><h2 class="header-title">Boutique</h2></div>
-            <div style="text-align:center; font-size: 5rem;">🛒</div>
-            <h3 style="text-align:center; margin-top:20px;">Prochainement</h3>
-            <p style="text-align:center; color:#7f8c8d;">Achète de nouveaux avatars et fonds d'écran !</p>
-        </div>
-
-        <div id="screen-profile" class="screen">
-            <div class="header-nav"><button class="btn-back" onclick="Game.nav('screen-home')">←</button><h2 class="header-title">Profil & Réglages</h2></div>
-            <div class="glass" style="text-align:center;">
-                <div id="prof-avatar" style="font-size:4rem; margin-bottom:10px;">🦁</div>
-                <h2 id="prof-name">Joueur</h2>
-            </div>
-            <button class="btn btn-secondary" style="margin-bottom:15px;">🎵 Son : Activé</button>
-            <button class="btn" style="background: var(--danger); box-shadow: 0 8px 0 #b32a42;" onclick="Game.logout()">DÉCONNEXION</button>
-            <div class="author-tag">Application Math Mastery<br>Créée avec passion par <b>Boris KINNOUEZAN</b></div>
-        </div>
-
     </div>
 
-    <script>
-        const AUTHOR = "Boris KINNOUEZAN"; 
+    <div id="missions" class="container">
+        <h2>Missions</h2>
+        <div id="missions-list"></div>
+    </div>
+
+    <div id="classement" class="container">
+        <h2>Classement Général</h2>
+        <table class="ranking-table">
+            <thead>
+                <tr>
+                    <th>Rang</th>
+                    <th>Joueur</th>
+                    <th>Score</th>
+                </tr>
+            </thead>
+            <tbody id="ranking-body"></tbody>
+        </table>
+    </div>
+
+    <div id="profil" class="container">
+        <h2>Mon Profil</h2>
+        <div class="profile-header">
+            <div class="avatar-display" id="current-avatar">👨</div>
+            <h3 id="profile-name">Moi</h3>
+        </div>
         
-        // --- MOTEUR DE PARTICULES (CONFETTIS) ---
-        const FX = {
-            canvas: document.getElementById('fx-canvas'),
-            ctx: null,
-            particles: [],
-            init() {
-                this.ctx = this.canvas.getContext('2d');
-                this.resize();
-                window.addEventListener('resize', () => this.resize());
-                requestAnimationFrame(() => this.animate());
-            },
-            resize() { this.canvas.width = window.innerWidth; this.canvas.height = window.innerHeight; },
-            fire(x, y, isWin = false) {
-                const colors = isWin ? ['#FFD700', '#FF8F00', '#20BF6B'] : ['#EB3B5A', '#FF9F43'];
-                let count = isWin ? 80 : 30;
-                for(let i=0; i<count; i++) {
-                    this.particles.push({
-                        x: x || this.canvas.width/2, y: y || this.canvas.height/2,
-                        vx: (Math.random()-0.5)*15, vy: (Math.random()-1)*15,
-                        size: Math.random()*10+5, color: colors[Math.floor(Math.random()*colors.length)],
-                        life: 1, rot: Math.random()*360, rotSpeed: (Math.random()-0.5)*20
-                    });
-                }
-            },
-            animate() {
-                requestAnimationFrame(() => this.animate());
-                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-                for(let i = this.particles.length-1; i>=0; i--) {
-                    let p = this.particles[i];
-                    p.x += p.vx; p.y += p.vy; p.vy += 0.5; p.rot += p.rotSpeed; p.life -= 0.02;
-                    this.ctx.save(); this.ctx.translate(p.x, p.y); this.ctx.rotate(p.rot*Math.PI/180);
-                    this.ctx.globalAlpha = p.life; this.ctx.fillStyle = p.color;
-                    this.ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size); this.ctx.restore();
-                    if(p.life <= 0) this.particles.splice(i, 1);
-                }
+        <h3>Changer d'Avatar</h3>
+        <div class="avatars-grid" id="avatars-container">
+            </div>
+
+        <div class="stats-box">
+            <div>
+                <h4>Score Total</h4>
+                <p id="stat-score" style="font-size: 1.5rem; color: var(--primary);">0</p>
+            </div>
+            <div>
+                <h4>Questions Réussies</h4>
+                <p id="stat-correct" style="font-size: 1.5rem; color: var(--success);">0</p>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --------------------------------------------------------
+    // 1. DONNÉES ET SAUVEGARDE (Auto-save)
+    // --------------------------------------------------------
+    const avatars = ['👨', '👩', '👦', '👧', '👨‍🦱', '👩‍🦰', '👱‍♂️', '👱‍♀️', '👴', '👵'];
+    
+    // Bots fixes pour le classement (le joueur réel sera inséré parmi eux)
+    const bots = [
+        { name: "AlphaBot", avatar: "🤖", score: 450 },
+        { name: "MathGenius", avatar: "👩‍🏫", score: 320 },
+        { name: "Calculus3000", avatar: "💻", score: 210 },
+        { name: "NoobUser", avatar: "👦", score: 80 },
+        { name: "GhostPlayer", avatar: "👻", score: 30 }
+    ];
+
+    const defaultState = {
+        score: 0,
+        correctAnswers: 0,
+        avatar: '👨',
+        missions: {
+            m1: { text: "Jouer sa première partie", target: 1, current: 0, done: false, type: "play" },
+            m2: { text: "Répondre juste à 10 questions", target: 10, current: 0, done: false, type: "correct" },
+            m3: { text: "Atteindre 100 de score", target: 100, current: 0, done: false, type: "score" },
+            m4: { text: "Changer son avatar", target: 1, current: 0, done: false, type: "avatar" },
+            m5: { text: "Atteindre 300 de score (Expert)", target: 300, current: 0, done: false, type: "score" }
+        }
+    };
+
+    // Chargement des données ou initialisation
+    let userData = JSON.parse(localStorage.getItem('mathquest_data')) || defaultState;
+
+    function saveData() {
+        localStorage.setItem('mathquest_data', JSON.stringify(userData));
+        updateMissionsUI();
+        updateProfileUI();
+        updateRankingUI();
+    }
+
+    // --------------------------------------------------------
+    // 2. BASE DE DONNÉES DES QUESTIONS (10 spécifiques)
+    // --------------------------------------------------------
+    // 5 Pourcentages, 2 Équations, 2 Fractions, 1 Prix
+    const questionsDB = [
+        // 5 Pourcentages
+        { q: "Combien font 20% de 50 ?", options: ["5", "10", "15", "20"], answer: "10" },
+        { q: "Si on augmente 40 de 10%, on obtient :", options: ["44", "41", "50", "36"], answer: "44" },
+        { q: "15 représente quel pourcentage de 60 ?", options: ["15%", "20%", "25%", "30%"], answer: "25%" },
+        { q: "Une réduction de 20% sur 80€ donne :", options: ["64€", "60€", "16€", "72€"], answer: "64€" },
+        { q: "Combien font 50% de 50% de 100 ?", options: ["50", "25", "10", "0"], answer: "25" },
+        // 2 Équations
+        { q: "Résoudre : 2x + 4 = 10", options: ["x = 2", "x = 3", "x = 4", "x = 6"], answer: "x = 3" },
+        { q: "Résoudre : 3y - 5 = 16", options: ["y = 7", "y = 6", "y = 5", "y = 8"], answer: "y = 7" },
+        // 2 Fractions
+        { q: "Calcule : 1/2 + 1/4", options: ["2/6", "3/4", "1/8", "1"], answer: "3/4" },
+        { q: "Calcule : 3/4 × 2/3", options: ["1/2", "5/12", "6/7", "1"], answer: "1/2" },
+        // 1 Prix
+        { q: "Un article coûte 120€ HT. Avec une TVA de 20%, le prix TTC est de :", options: ["140€", "144€", "100€", "124€"], answer: "144€" }
+    ];
+
+    let currentQuiz = [];
+    let currentQuestionIndex = 0;
+    let currentScore = 0;
+
+    // --------------------------------------------------------
+    // 3. LOGIQUE DE NAVIGATION ET INTERFACE
+    // --------------------------------------------------------
+    function showSection(sectionId) {
+        document.querySelectorAll('.container').forEach(c => c.classList.remove('active-section'));
+        document.getElementById(sectionId).classList.add('active-section');
+    }
+
+    // --------------------------------------------------------
+    // 4. LOGIQUE DU QUIZ
+    // --------------------------------------------------------
+    function shuffleArray(array) {
+        let arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function startQuiz() {
+        currentQuiz = shuffleArray(questionsDB); // Les 10 questions dans un ordre aléatoire
+        currentQuestionIndex = 0;
+        currentScore = 0;
+        
+        // Update mission
+        if(!userData.missions.m1.done) {
+            userData.missions.m1.current = 1;
+            checkMissions();
+        }
+        
+        showNextQuestion();
+    }
+
+    function showNextQuestion() {
+        const quizDiv = document.getElementById('quiz-content');
+        
+        if (currentQuestionIndex >= currentQuiz.length) {
+            // Fin du quiz
+            quizDiv.innerHTML = `
+                <div class="question-card">
+                    <h3>Quiz Terminé !</h3>
+                    <p>Tu as gagné ${currentScore} points de score.</p>
+                    <button onclick="resetQuizUI()" style="margin-top: 20px;">Retour</button>
+                </div>
+            `;
+            userData.score += currentScore;
+            checkMissions();
+            saveData();
+            return;
+        }
+
+        const q = currentQuiz[currentQuestionIndex];
+        let optionsHTML = shuffleArray(q.options).map(opt => 
+            `<button onclick="checkAnswer('${opt}', '${q.answer}')">${opt}</button>`
+        ).join('');
+
+        quizDiv.innerHTML = `
+            <div class="question-card">
+                <p style="color:var(--secondary); margin-bottom:10px;">Question ${currentQuestionIndex + 1} / 10</p>
+                <h3>${q.q}</h3>
+                <div class="options-grid">
+                    ${optionsHTML}
+                </div>
+            </div>
+        `;
+    }
+
+    function checkAnswer(selected, correct) {
+        if (selected === correct) {
+            currentScore += 10;
+            userData.correctAnswers += 1;
+            userData.missions.m2.current += 1; // Mission réponses justes
+        }
+        currentQuestionIndex++;
+        showNextQuestion();
+    }
+
+    function resetQuizUI() {
+        document.getElementById('quiz-content').innerHTML = `
+            <button onclick="startQuiz()" style="width: 100%; padding: 15px; font-size: 1.2rem;">Lancer une série de 10 questions</button>
+        `;
+    }
+
+    // --------------------------------------------------------
+    // 5. LOGIQUE DES MISSIONS
+    // --------------------------------------------------------
+    function checkMissions() {
+        // MAJ des missions basées sur le score global
+        userData.missions.m3.current = userData.score;
+        userData.missions.m5.current = userData.score;
+
+        for (let key in userData.missions) {
+            let m = userData.missions[key];
+            if (!m.done && m.current >= m.target) {
+                m.current = m.target;
+                m.done = true;
             }
-        };
+        }
+        saveData();
+    }
 
-        // --- GÉNÉRATEUR DE MATHS (3ème) --- DOMINATION DES POURCENTAGES
-        const MathEngine = {
-            generate(levelId) {
-                // FORCE: 60% de chances de tomber sur une question pourcentage
-                let type = Math.random() < 0.6 ? 0 : Math.floor(Math.random() * 3) + 1;
-                let q = "", c = 0;
+    function updateMissionsUI() {
+        const list = document.getElementById('missions-list');
+        list.innerHTML = '';
+        
+        for (let key in userData.missions) {
+            let m = userData.missions[key];
+            let progress = (m.current / m.target) * 100;
+            if(progress > 100) progress = 100;
 
-                // Liste de pourcentages exigée
-                const percentPool = [5, 10, 20, 25, 40, 50, 75];
-                let p = percentPool[Math.floor(Math.random() * percentPool.length)];
-
-                if (levelId <= 2) {
-                    // Sections 1 & 2 : Facile
-                    if(type === 0) { let v = Math.floor(Math.random() * 5 + 1) * 20; q = `${p}% de ${v}`; c = (p * v) / 100; }
-                    else if(type === 1) { let v=Math.floor(Math.random()*5+2)*3; q=`1/3 de ${v}`; c=v/3; }
-                    else if(type === 2) { let x=Math.floor(Math.random()*10); let b=Math.floor(Math.random()*10); q=`x + ${b} = ${x+b}`; c=x; }
-                    else { let a=Math.floor(Math.random()*30); let b=Math.floor(Math.random()*20); q=`${a} + ${b}`; c=a+b; }
-                } else if (levelId <= 4) {
-                    // Sections 3 & 4 : Moyen
-                    if(type === 0) { let v = Math.floor(Math.random() * 10 + 2) * 20; q = `${p}% de ${v}`; c = (p * v) / 100; }
-                    else if(type === 1) { let v=Math.floor(Math.random()*5+2)*4; q=`3/4 de ${v}`; c=(3*v)/4; }
-                    else if(type === 2) { let a=2; let x=Math.floor(Math.random()*10); let b=Math.floor(Math.random()*10); q=`${a}x + ${b} = ${a*x+b}`; c=x; }
-                    else { let a=Math.floor(Math.random()*50+20); let b=Math.floor(Math.random()*30+10); q=`${a} - ${b}`; c=a-b; }
-                } else {
-                    // Sections 5 & 6 : Difficile
-                    if(type === 0) { let v = Math.floor(Math.random() * 10 + 5) * 20; q = `${p}% de ${v}`; c = (p * v) / 100; }
-                    else if(type === 1) { let v=Math.floor(Math.random()*5+2)*5; q=`2/5 de ${v}`; c=(2*v)/5; }
-                    else if(type === 2) { let a=3; let x=Math.floor(Math.random()*5+1); let b=Math.floor(Math.random()*15); q=`${a}x - ${b} = ${a*x-b}`; c=x; }
-                    else { let a=Math.floor(Math.random()*12+3); let b=Math.floor(Math.random()*12+3); q=`${a} × ${b}`; c=a*b; }
-                }
-
-                // Génération des fausses réponses
-                let options = [c];
-                while(options.length < 4) {
-                    let fake = c + (Math.floor(Math.random() * 20) - 10);
-                    // Pour éviter les réponses négatives ou les doublons
-                    if(fake !== c && !options.includes(fake) && fake >= 0) {
-                        // Arrondir proprement au cas où un pourcentage crée des décimales
-                        fake = Math.round(fake * 10) / 10;
-                        options.push(fake);
-                    }
-                }
-                return { q: q, c: Math.round(c*10)/10, opts: options.sort(() => Math.random() - 0.5) };
-            }
-        };
-
-        // --- CONTRÔLEUR PRINCIPAL DE L'APPLICATION ---
-        const Game = {
-            screen: 'screen-login',
-            user: { name: "", avatar: "", unlocked: 1, stats: { played: 0, correct: 0, totalQ: 0 } },
-            avatars: ['🦁', '🧑‍🚀', '🦔', '🤖', '🦊', '🦸‍♂️', '🥷', '🦄', '🐼', '🐯'],
-            
-            sections: [
-                { id: 1, time: 20, qCount: 10, title: "Débutant I" },
-                { id: 2, time: 20, qCount: 10, title: "Débutant II" },
-                { id: 3, time: 15, qCount: 10, title: "Intermédiaire I" },
-                { id: 4, time: 15, qCount: 10, title: "Intermédiaire II" },
-                { id: 5, time: 10, qCount: 10, title: "Expert I" },
-                { id: 6, time: 10, qCount: 10, title: "Expert II" }
-            ],
-            
-            currSection: null,
-            currQ: 0,
-            score: 0,
-            timer: null,
-            timeLeft: 0,
-            isAnswering: false,
-            currData: null,
-
-            init() {
-                FX.init();
-                this.createBgShapes();
-                const saved = localStorage.getItem('boris_math_user');
-                if(saved) {
-                    this.user = JSON.parse(saved);
-                    this.updateUI();
-                    this.nav('screen-home');
-                } else {
-                    this.renderAvatars();
-                }
-                console.log("App by " + AUTHOR);
-            },
-
-            createBgShapes() {
-                const bg = document.getElementById('bg-shapes');
-                for(let i=0; i<15; i++) {
-                    let s = document.createElement('div'); s.className = 'shape';
-                    let size = Math.random()*100 + 50;
-                    s.style.width = size+'px'; s.style.height = size+'px';
-                    s.style.left = Math.random()*100 + 'vw';
-                    s.style.animationDelay = (Math.random()*15) + 's';
-                    s.style.animationDuration = (Math.random()*10 + 10) + 's';
-                    bg.appendChild(s);
-                }
-            },
-
-            save() { localStorage.setItem('boris_math_user', JSON.stringify(this.user)); },
-
-            nav(id) {
-                document.getElementById(this.screen).classList.remove('active');
-                document.getElementById(this.screen).classList.add('exit');
-                setTimeout(() => document.getElementById(this.screen).classList.remove('exit'), 400);
-                document.getElementById(id).classList.add('active');
-                this.screen = id;
-                if(id === 'screen-levels') this.renderLevels();
-                if(id === 'screen-stats') this.renderStats();
-                if(id === 'screen-leaderboard') this.renderLeaderboard();
-            },
-
-            goToAvatar() {
-                const n = document.getElementById('input-pseudo').value.trim();
-                if(n.length < 3) return alert("Pseudo de 3 lettres minimum !");
-                this.user.name = n;
-                this.nav('screen-avatar');
-            },
-            
-            renderAvatars() {
-                const grid = document.getElementById('avatar-grid-container');
-                grid.innerHTML = this.avatars.map((a, i) => 
-                    `<div class="avatar-item" onclick="Game.selectAvatar(${i})">${a}</div>`
-                ).join('');
-                this.selectAvatar(0); 
-            },
-
-            selectAvatar(index) {
-                this.user.avatar = this.avatars[index];
-                document.querySelectorAll('.avatar-item').forEach((el, i) => {
-                    el.classList.toggle('selected', i === index);
-                });
-            },
-
-            login() {
-                this.save();
-                this.updateUI();
-                this.nav('screen-home');
-                FX.fire();
-            },
-
-            logout() {
-                localStorage.removeItem('boris_math_user');
-                this.user = { name: "", avatar: "", unlocked: 1, stats: { played: 0, correct: 0, totalQ: 0 } };
-                document.getElementById('input-pseudo').value = "";
-                this.nav('screen-login');
-            },
-
-            updateUI() {
-                document.getElementById('ui-pseudo').innerText = this.user.name;
-                document.getElementById('ui-avatar-display').innerText = this.user.avatar;
-                document.getElementById('prof-name').innerText = this.user.name;
-                document.getElementById('prof-avatar').innerText = this.user.avatar;
-            },
-
-            renderLevels() {
-                const list = document.getElementById('ui-level-list');
-                list.innerHTML = this.sections.map((s, i) => {
-                    const isUnlocked = s.id <= this.user.unlocked;
-                    return `
-                    <div class="level-card ${isUnlocked ? 'unlocked' : 'locked'}" onclick="${isUnlocked ? `Game.startSection(${s.id})` : ''}">
-                        <div class="level-num">${s.id}</div>
-                        <div class="level-info">
-                            <div class="level-title">${s.title}</div>
-                            <div class="level-sub">10 Questions • ${s.time}s / Q</div>
+            list.innerHTML += `
+                <div class="mission ${m.done ? 'completed' : ''}">
+                    <div style="flex-grow: 1;">
+                        <h4>${m.text}</h4>
+                        <div style="background:#2f3640; border-radius:5px; height:10px; margin-top:5px; overflow:hidden;">
+                            <div style="background:var(--${m.done ? 'success' : 'primary'}); width:${progress}%; height:100%; transition: width 0.3s;"></div>
                         </div>
-                        <div class="level-status">${isUnlocked ? '▶️' : '🔒'}</div>
-                    </div>`;
-                }).join('');
-            },
-
-            startSection(id) {
-                this.currSection = this.sections.find(s => s.id === id);
-                this.currQ = 0;
-                this.score = 0;
-                document.getElementById('ui-game-section').innerText = this.currSection.title;
-                this.nav('screen-game');
-                this.nextQuestion();
-            },
-
-            nextQuestion() {
-                if (this.currQ >= this.currSection.qCount) {
-                    this.endSection();
-                    return;
-                }
-                
-                this.currQ++;
-                this.isAnswering = false;
-                
-                // Update UI Texts
-                document.getElementById('ui-q-num').innerText = this.currQ;
-                document.getElementById('ui-progress').style.width = (this.currQ / this.currSection.qCount * 100) + '%';
-                
-                // Get question
-                this.currData = MathEngine.generate(this.currSection.id);
-                document.getElementById('ui-question').innerText = this.currData.q;
-                
-                // Generate Buttons
-                const grid = document.getElementById('ui-qcm-grid');
-                grid.innerHTML = this.currData.opts.map(opt => `
-                    <button class="qcm-btn" onclick="Game.checkAnswer(${opt}, this)">${opt}</button>
-                `).join('');
-                
-                this.startTimer();
-            },
-
-            startTimer() {
-                clearInterval(this.timer);
-                this.timeLeft = this.currSection.time;
-                const ring = document.getElementById('ui-timer-ring');
-                const txt = document.getElementById('ui-timer-text');
-                
-                ring.style.transition = 'none';
-                ring.style.strokeDashoffset = '0';
-                
-                setTimeout(() => {
-                    ring.style.transition = `stroke-dashoffset ${this.timeLeft}s linear`;
-                    ring.style.strokeDashoffset = '200';
-                }, 50);
-
-                txt.innerText = this.timeLeft;
-                txt.style.color = "var(--secondary)";
-                
-                this.timer = setInterval(() => {
-                    this.timeLeft--;
-                    txt.innerText = this.timeLeft;
-                    
-                    if(this.timeLeft <= 5) txt.style.color = "var(--danger)";
-                    
-                    if(this.timeLeft <= 0) {
-                        clearInterval(this.timer);
-                        this.checkAnswer(null, null); // Temps écoulé
-                    }
-                }, 1000);
-            },
-
-            checkAnswer(ans, btn) {
-                if(this.isAnswering) return;
-                this.isAnswering = true;
-                clearInterval(this.timer);
-                
-                this.user.stats.totalQ++;
-                let isCorrect = (ans === this.currData.c);
-                
-                if(isCorrect) {
-                    this.score++;
-                    this.user.stats.correct++;
-                    if(btn) {
-                        btn.classList.add('correct');
-                        let rect = btn.getBoundingClientRect();
-                        FX.fire(rect.left + rect.width/2, rect.top + rect.height/2, true);
-                    }
-                } else {
-                    if(btn) btn.classList.add('wrong');
-                    // Surbrillance de la bonne réponse
-                    document.querySelectorAll('.qcm-btn').forEach(b => {
-                        if(parseFloat(b.innerText) === this.currData.c) {
-                            b.classList.add('correct');
-                        }
-                    });
-                }
-                
-                setTimeout(() => this.nextQuestion(), 1200);
-            },
-
-            endSection() {
-                this.user.stats.played++;
-                let ratio = this.score / this.currSection.qCount;
-                let won = ratio >= 0.5; // Condition de victoire à 50%
-                
-                document.getElementById('res-score').innerText = `${this.score}/${this.currSection.qCount}`;
-                document.getElementById('res-title').innerText = won ? "Section Réussie !" : "Échec de la Section";
-                document.getElementById('res-msg').innerText = won ? "Niveau Suivant Débloqué !" : "Il te faut au moins 5 bonnes réponses.";
-                
-                // Animation étoiles
-                for(let i=1; i<=3; i++) {
-                    let s = document.getElementById(`star-${i}`);
-                    s.className = 'star'; 
-                    if(ratio >= (i * 0.33) - 0.1) {
-                        setTimeout(() => s.classList.add('won'), i * 300);
-                    }
-                }
-
-                // Débloquer prochain niveau
-                if(won && this.user.unlocked === this.currSection.id) {
-                    this.user.unlocked++;
-                }
-                
-                this.save();
-                this.nav('screen-result');
-                if(won) setTimeout(() => FX.fire(window.innerWidth/2, window.innerHeight/2, true), 500);
-            },
-
-            renderStats() {
-                document.getElementById('stat-played').innerText = this.user.stats.played;
-                document.getElementById('stat-correct').innerText = this.user.stats.correct;
-                let acc = this.user.stats.totalQ > 0 ? Math.round((this.user.stats.correct / this.user.stats.totalQ)*100) : 0;
-                document.getElementById('stat-accuracy').innerText = acc + '%';
-            },
-
-            renderLeaderboard() {
-                const list = document.getElementById('ui-lead-list');
-                // Fake data intégrant les stats du joueur
-                let players = [
-                    {n: "NinjaMaths", s: 14500, a: "🥷"},
-                    {n: "Lola_Du_33", s: 9800, a: "🦊"},
-                    {n: this.user.name, s: this.user.stats.correct * 100, a: this.user.avatar},
-                    {n: "NoobZ", s: 1200, a: "🦔"}
-                ].sort((a,b) => b.s - a.s);
-                
-                list.innerHTML = players.map((p, i) => `
-                    <div style="display:flex; align-items:center; padding:15px; border-bottom:1px solid #eee;">
-                        <b style="font-size:1.5rem; width:30px; color:${i===0?'#FFB300':i===1?'#bdc3c7':i===2?'#cd7f32':'#7f8c8d'}">#${i+1}</b>
-                        <div style="font-size:2rem; margin:0 15px;">${p.a}</div>
-                        <div style="flex:1; font-weight:bold; font-size:1.2rem;">${p.n}</div>
-                        <div style="font-weight:900; color:var(--primary-dark);">${p.s}</div>
                     </div>
-                `).join('');
-            }
-        };
+                    <div style="margin-left: 15px; font-weight: bold;">
+                        ${m.done ? '✅' : m.current + '/' + m.target}
+                    </div>
+                </div>
+            `;
+        }
+    }
 
-        // Lancement de l'application
-        window.onload = () => Game.init();
-    </script>
+    // --------------------------------------------------------
+    // 6. LOGIQUE DU PROFIL ET DES AVATARS
+    // --------------------------------------------------------
+    function updateProfileUI() {
+        document.getElementById('current-avatar').innerText = userData.avatar;
+        document.getElementById('stat-score').innerText = userData.score;
+        document.getElementById('stat-correct').innerText = userData.correctAnswers;
+
+        const avatarsDiv = document.getElementById('avatars-container');
+        avatarsDiv.innerHTML = '';
+        avatars.forEach(av => {
+            const isSelected = av === userData.avatar ? 'selected' : '';
+            avatarsDiv.innerHTML += `
+                <button class="avatar-option ${isSelected}" onclick="changeAvatar('${av}')">${av}</button>
+            `;
+        });
+    }
+
+    function changeAvatar(newAvatar) {
+        userData.avatar = newAvatar;
+        
+        if(!userData.missions.m4.done) {
+            userData.missions.m4.current = 1;
+            checkMissions();
+        }
+        saveData();
+    }
+
+    // --------------------------------------------------------
+    // 7. LOGIQUE DU CLASSEMENT
+    // --------------------------------------------------------
+    function updateRankingUI() {
+        const tbody = document.getElementById('ranking-body');
+        
+        // Créer un tableau avec les bots + le joueur actuel
+        let allPlayers = [...bots, { name: "Moi", avatar: userData.avatar, score: userData.score, isUser: true }];
+        
+        // Trier par score décroissant
+        allPlayers.sort((a, b) => b.score - a.score);
+
+        tbody.innerHTML = '';
+        allPlayers.forEach((p, index) => {
+            let medal = '';
+            if(index === 0) medal = '🥇';
+            if(index === 1) medal = '🥈';
+            if(index === 2) medal = '🥉';
+
+            tbody.innerHTML += `
+                <tr class="${p.isUser ? 'current-user' : ''}">
+                    <td>${medal || (index + 1)}</td>
+                    <td><span style="font-size: 1.5rem; margin-right: 10px;">${p.avatar}</span> ${p.name}</td>
+                    <td><strong>${p.score}</strong> pts</td>
+                </tr>
+            `;
+        });
+    }
+
+    // Initialisation au chargement de la page
+    window.onload = () => {
+        checkMissions();
+        updateMissionsUI();
+        updateProfileUI();
+        updateRankingUI();
+    };
+</script>
 </body>
 </html>
