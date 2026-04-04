@@ -3,265 +3,913 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MathMaster Pro - 3ème</title>
+    <title>MathPro Élite - Académie de Calcul</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        /* ==========================================================================
+           VARIABLES & RESET
+           ========================================================================== */
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+
+        :root {
+            /* Palette Sleek White & Yellow/Gold */
+            --bg-main: #FAFAFA;
+            --bg-card: #FFFFFF;
+            --primary: #FBBF24; /* Jaune or */
+            --primary-hover: #F59E0B; /* Jaune plus foncé */
+            --primary-light: #FEF3C7;
+            --text-dark: #1E293B;
+            --text-muted: #64748B;
+            --success: #10B981;
+            --danger: #EF4444;
+            --border-light: #E2E8F0;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+            --shadow-gold: 0 10px 25px -5px rgba(251, 191, 36, 0.4);
+            --radius-md: 16px;
+            --radius-lg: 24px;
+        }
 
         * {
-            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Poppins', sans-serif;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
         }
 
         body {
-            /* Image de fond mathématique pro */
-            background: url('https://images.unsplash.com/photo-1635070041078-e363dbe005cb?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
-            background-size: cover;
-            color: #fff;
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
             overflow: hidden;
+            /* Subtil motif géométrique de fond */
+            background-image: radial-gradient(var(--primary-light) 1px, transparent 1px);
+            background-size: 40px 40px;
         }
 
-        /* Overlay sombre pour la lisibilité */
-        body::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(15, 23, 42, 0.75);
-            z-index: -1;
+        /* ==========================================================================
+           LAYOUT & SCREENS
+           ========================================================================== */
+        .app-container {
+            width: 100%;
+            max-width: 480px; /* Format mobile pro / App */
+            height: 100vh;
+            max-height: 900px;
+            background: var(--bg-card);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
         }
 
-        /* Effet Glassmorphism */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 20px;
-            padding: 40px;
-            width: 90%;
-            max-width: 800px;
-            text-align: center;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            animation: fadeIn 0.5s ease-out;
+        @media (min-width: 768px) {
+            .app-container {
+                height: 90vh;
+                border-radius: var(--radius-lg);
+            }
         }
 
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            background: linear-gradient(to right, #60a5fa, #c084fc);
+        .screen {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            padding: 30px 20px;
+            animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* ==========================================================================
+           ANIMATIONS
+           ========================================================================== */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.95); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* ==========================================================================
+           COMPOSANTS UI (BOUTONS, INPUTS)
+           ========================================================================== */
+        h1, h2, h3 {
+            color: var(--text-dark);
+            font-weight: 800;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, var(--primary-hover), #D97706);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        p.subtitle {
-            color: #cbd5e1;
+        .btn {
+            background: var(--bg-card);
+            border: 2px solid var(--border-light);
+            color: var(--text-dark);
+            padding: 16px 24px;
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-gold);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #F1F5F9;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.3s;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        /* ==========================================================================
+           ÉCRAN 1 : CREATION PROFIL
+           ========================================================================== */
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
             margin-bottom: 30px;
         }
 
-        /* Grille du menu */
-        .menu-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
+        .avatar-option {
+            font-size: 2.5rem;
+            background: var(--bg-main);
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
         }
 
-        .btn {
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            padding: 15px 20px;
-            font-size: 1.1rem;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            position: relative;
+        .avatar-option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            transform: scale(1.1);
+            animation: pop 0.3s;
+        }
+
+        /* ==========================================================================
+           ÉCRAN 2 : DASHBOARD & PROGRESSION
+           ========================================================================== */
+        .header-dash {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile-avatar {
+            font-size: 3rem;
+            background: var(--primary-light);
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 3px solid var(--primary);
+        }
+
+        .rank-badge {
+            background: var(--text-dark);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .xp-container {
+            background: var(--bg-main);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 30px;
+            border: 1px solid var(--border-light);
+        }
+
+        .xp-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .xp-bar-bg {
+            width: 100%;
+            height: 12px;
+            background: var(--border-light);
+            border-radius: 10px;
             overflow: hidden;
         }
 
-        .btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        .xp-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #D97706);
+            width: 0%;
+            border-radius: 10px;
+            transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .btn.standard { border-left: 5px solid #3b82f6; }
-        .btn.hard { border-left: 5px solid #ef4444; }
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
 
-        /* Écran de Quiz */
-        #quiz-screen, #result-screen { display: none; }
+        .btn-icon {
+            flex-direction: column;
+            padding: 20px 10px;
+        }
 
-        .header-quiz {
+        .btn-icon span {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        /* ==========================================================================
+           ÉCRAN 3 : SÉLECTION DES NIVEAUX
+           ========================================================================== */
+        .level-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 20px;
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
+
+        .level-card {
+            background: var(--bg-main);
+            border: 1px solid var(--border-light);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .level-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .level-card.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #F8FAFC;
+        }
+
+        .level-info h3 { margin-bottom: 5px; }
+        .level-info p { color: var(--text-muted); font-size: 0.9rem; }
+        
+        .level-time {
+            background: var(--primary-light);
+            color: var(--text-dark);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .locked .level-time {
+            background: var(--border-light);
+            color: var(--text-muted);
+        }
+
+        /* ==========================================================================
+           ÉCRAN 4 : QUIZ EN COURS
+           ========================================================================== */
+        .quiz-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 20px;
-            font-size: 1.2rem;
-            font-weight: 600;
         }
 
-        .timer-container {
+        .timer-wrapper {
             width: 100%;
-            height: 10px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 5px;
-            margin-bottom: 30px;
+            height: 14px;
+            background: var(--border-light);
+            border-radius: 10px;
+            margin-bottom: 40px;
             overflow: hidden;
         }
 
-        #timer-bar {
+        .timer-fill {
             height: 100%;
+            background: var(--success);
             width: 100%;
-            background: #10b981;
             transition: width 0.1s linear, background-color 0.3s;
         }
 
-        .question-text {
-            font-size: 2.5rem;
-            font-weight: 800;
+        .question-box {
+            background: var(--bg-main);
+            border: 2px dashed var(--primary);
+            padding: 40px 20px;
+            border-radius: var(--radius-md);
+            text-align: center;
             margin-bottom: 40px;
-            letter-spacing: 2px;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            animation: float 6s ease-in-out infinite;
         }
 
         .answers-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            gap: 15px;
         }
 
         .ans-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            font-size: 1.5rem;
-            padding: 20px;
-            border-radius: 15px;
-            font-weight: 600;
+            font-size: 1.4rem;
+            padding: 25px 10px;
         }
 
-        .ans-btn:hover { background: rgba(255, 255, 255, 0.15); }
-        .ans-btn.correct { background: #10b981; border-color: #10b981; color: white; }
-        .ans-btn.wrong { background: #ef4444; border-color: #ef4444; color: white; }
-        .ans-btn:disabled { cursor: not-allowed; opacity: 0.8; }
+        .ans-btn.correct {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+            animation: pop 0.3s;
+        }
 
-        /* Animations */
-        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .ans-btn.wrong {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: white;
+            animation: shake 0.4s;
+        }
+
+        /* ==========================================================================
+           ÉCRAN 5 & 6 : RESULTATS & CLASSEMENT
+           ========================================================================== */
+        .result-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 8px solid var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 30px auto;
+            color: var(--text-dark);
+            background: var(--primary-light);
+        }
+
+        .leaderboard-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .leader-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: var(--bg-main);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-light);
+        }
+
+        .leader-item.is-me {
+            background: var(--primary-light);
+            border: 2px solid var(--primary);
+            font-weight: 800;
+        }
+
+        .leader-rank {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            width: 30px;
+        }
+
+        .is-me .leader-rank { color: var(--primary); }
+
+        .top-nav {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
         
-        .score-display { font-size: 4rem; font-weight: 800; color: #10b981; margin: 20px 0; }
-        
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-dark);
+        }
     </style>
 </head>
 <body>
 
-    <div id="menu-screen" class="glass-panel">
-        <h1>MathMaster Pro</h1>
-        <p class="subtitle">Entraînement Intensif - Calcul Mental 3ème</p>
-        
-        <div class="menu-grid">
-            <button class="btn standard" onclick="startQuiz('std1', 15)">Standard 1 : Mix Essentiel (15s)</button>
-            <button class="btn standard" onclick="alert('Prêt à coder !')">Standard 2 : Fractions (15s)</button>
-            <button class="btn standard" onclick="alert('Prêt à coder !')">Standard 3 : Équations (15s)</button>
-            <button class="btn standard" onclick="alert('Prêt à coder !')">Standard 4 : Pourcentages (15s)</button>
-            
-            <button class="btn hard" onclick="startQuiz('hrd1', 10)">Hard 1 : L'Enfer des Calculs (10s)</button>
-            <button class="btn hard" onclick="alert('Prêt à coder !')">Hard 2 : Racines & Puissances (10s)</button>
-            <button class="btn hard" onclick="alert('Prêt à coder !')">Hard 3 : Identités Remarquables (10s)</button>
-            <button class="btn hard" onclick="alert('Prêt à coder !')">Hard 4 : Le Boss Final (10s)</button>
-        </div>
-    </div>
+    <div class="app-container">
 
-    <div id="quiz-screen" class="glass-panel">
-        <div class="header-quiz">
-            <span id="question-counter">Question 1/10</span>
-            <span id="score-counter">Score: 0</span>
-        </div>
-        <div class="timer-container">
-            <div id="timer-bar"></div>
-        </div>
-        <div class="question-text" id="question-text">20% de 50</div>
-        <div class="answers-grid" id="answers-grid">
+        <div id="screen-login" class="screen active">
+            <div style="text-align: center; margin-bottom: 40px; margin-top: 20px;">
+                <h1 class="text-gradient">MathPro Élite</h1>
+                <p style="color: var(--text-muted);">Crée ton profil d'étudiant</p>
             </div>
-    </div>
 
-    <div id="result-screen" class="glass-panel">
-        <h1>Entraînement Terminé</h1>
-        <p class="subtitle">Voici ton résultat final</p>
-        <div class="score-display" id="final-score">8/10</div>
-        <p id="score-message" style="margin-bottom: 30px; font-size: 1.2rem;"></p>
-        <button class="btn standard" onclick="returnToMenu()">Retour au Menu Principal</button>
+            <label style="font-weight: 600; margin-bottom: 10px;">Prénom & Nom</label>
+            <input type="text" id="user-name" placeholder="Ex: Lucas D." autocomplete="off">
+
+            <label style="font-weight: 600; margin-bottom: 10px;">Choisis ton Avatar</label>
+            <div class="avatar-grid" id="avatar-selector">
+                <div class="avatar-option selected" onclick="selectAvatar(this, '🦊')">🦊</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '🦁')">🦁</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '🐼')">🐼</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '🐯')">🐯</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '🚀')">🚀</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '⚡')">⚡</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '🔥')">🔥</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '👑')">👑</div>
+            </div>
+
+            <button class="btn btn-primary" style="margin-top: auto;" onclick="createProfile()">Commencer l'Aventure</button>
+        </div>
+
+        <div id="screen-dashboard" class="screen">
+            <div class="header-dash">
+                <div class="profile-info">
+                    <div class="profile-avatar" id="dash-avatar">🦊</div>
+                    <div>
+                        <h2 id="dash-name">Lucas D.</h2>
+                        <div class="rank-badge" id="dash-rank">Novice</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="xp-container">
+                <div class="xp-header">
+                    <span>Progression XP</span>
+                    <span id="dash-xp">0 / 100</span>
+                </div>
+                <div class="xp-bar-bg">
+                    <div class="xp-bar-fill" id="dash-xp-bar"></div>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 10px; text-align: center;" id="dash-next-rank">Encore 100 XP pour le rang Apprenti</p>
+            </div>
+
+            <button class="btn btn-primary" style="padding: 20px; font-size: 1.3rem; margin-bottom: 20px;" onclick="goToLevels()">
+                ▶ Jouer maintenant
+            </button>
+
+            <div class="action-grid">
+                <button class="btn btn-icon" onclick="goToLeaderboard()">
+                    <span>🏆</span>
+                    Classement
+                </button>
+                <button class="btn btn-icon" onclick="showStats()">
+                    <span>📊</span>
+                    Statistiques
+                </button>
+            </div>
+            
+            <button class="btn" style="margin-top: auto;" onclick="resetProfile()">⚙️ Réinitialiser Profil</button>
+        </div>
+
+        <div id="screen-levels" class="screen">
+            <div class="top-nav">
+                <button class="back-btn" onclick="goToDashboard()">←</button>
+                <h2>Entraînements</h2>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Chaque test contient 5 questions de pourcentages.</p>
+            
+            <div class="level-grid" id="levels-container">
+                </div>
+        </div>
+
+        <div id="screen-quiz" class="screen">
+            <div class="quiz-header">
+                <span id="quiz-counter" style="font-weight: 800; color: var(--text-muted);">Q 1/10</span>
+                <span class="rank-badge" id="quiz-mode-name" style="background: var(--primary-light); color: var(--primary);">Échauffement</span>
+            </div>
+            
+            <div class="timer-wrapper">
+                <div class="timer-fill" id="timer-bar"></div>
+            </div>
+
+            <div class="question-box" id="quiz-question">
+                20% de 50
+            </div>
+
+            <div class="answers-grid" id="quiz-answers">
+                </div>
+        </div>
+
+        <div id="screen-result" class="screen">
+            <h1 style="text-align: center; margin-top: 20px;">Test Terminé !</h1>
+            
+            <div class="result-circle" id="result-score">
+                8/10
+            </div>
+
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h3 id="result-message" style="margin-bottom: 10px;">Excellent travail !</h3>
+                <p style="color: var(--text-muted); font-size: 1.1rem; font-weight: 600;" id="result-xp">+ 80 XP gagnés</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="goToDashboard()" style="margin-top: auto;">Retour au QG</button>
+        </div>
+
+        <div id="screen-leaderboard" class="screen">
+            <div class="top-nav">
+                <button class="back-btn" onclick="goToDashboard()">←</button>
+                <h2>Classement Global</h2>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Basé sur l'XP total cumulé.</p>
+
+            <div class="leaderboard-list" id="leaderboard-container">
+                </div>
+        </div>
+
     </div>
 
     <script>
-        // --- BASE DE DONNÉES DES QUESTIONS ---
-        const quizData = {
-            std1: [
-                { q: "20% de 50", options: ["5", "10", "15", "20"], answer: 1 },
-                { q: "3/4 + 1/4", options: ["4/8", "1", "1.5", "2"], answer: 1 },
-                { q: "3x = 21, x = ?", options: ["6", "7", "8", "9"], answer: 1 },
-                { q: "7 × 8", options: ["54", "56", "64", "48"], answer: 1 },
-                { q: "-5 + 13", options: ["-8", "8", "18", "7"], answer: 1 },
-                { q: "4²", options: ["8", "12", "16", "64"], answer: 2 },
-                { q: "10% de 350", options: ["3.5", "35", "350", "0.35"], answer: 1 },
-                { q: "11 × 14", options: ["144", "154", "164", "141"], answer: 1 },
-                { q: "0.5 × 18", options: ["9", "18.5", "4", "36"], answer: 0 },
-                { q: "√81", options: ["7", "8", "9", "10"], answer: 2 }
-            ],
-            hrd1: [
-                { q: "19 × 21", options: ["389", "399", "401", "411"], answer: 1 },
-                { q: "√144 + 3²", options: ["21", "24", "25", "27"], answer: 0 },
-                { q: "10³ × 10⁻⁵", options: ["0.1", "0.01", "0.001", "100"], answer: 1 },
-                { q: "Inverse de 0.2", options: ["-0.2", "2", "5", "10"], answer: 2 },
-                { q: "15²", options: ["125", "225", "325", "150"], answer: 1 },
-                { q: "20% de 20% de 100", options: ["2", "4", "20", "40"], answer: 1 },
-                { q: "2³ × 3²", options: ["36", "72", "108", "64"], answer: 1 },
-                { q: "1/3 ÷ 2/9", options: ["1.5", "2", "2/27", "2.5"], answer: 0 },
-                { q: "(x-3)(x+3) pour x=4", options: ["1", "7", "16", "25"], answer: 1 },
-                { q: "√50 simplifiée", options: ["5√2", "2√5", "10", "25"], answer: 0 }
-            ]
+        /* ==========================================================================
+           BASE DE DONNÉES MASSIVE (8 Tests * 10 Q)
+           Règle stricte : Questions 1 à 5 = Pourcentages.
+           ========================================================================== */
+        const quizDatabase = {
+            lvl1: {
+                id: "lvl1", name: "Échauffement", time: 15, reqXP: 0,
+                questions: [
+                    // 5 Pourcentages
+                    { q: "10% de 60", options: ["6", "60", "0.6", "16"], answer: 0 },
+                    { q: "50% de 84", options: ["40", "42", "44", "24"], answer: 1 },
+                    { q: "20% de 30", options: ["5", "6", "8", "12"], answer: 1 },
+                    { q: "25% de 40", options: ["10", "15", "20", "25"], answer: 0 },
+                    { q: "100% de 13", options: ["100", "0", "13", "1.3"], answer: 2 },
+                    // 5 Basiques
+                    { q: "7 × 8", options: ["54", "56", "62", "48"], answer: 1 },
+                    { q: "-5 + 9", options: ["-4", "4", "14", "-14"], answer: 1 },
+                    { q: "9²", options: ["18", "81", "90", "99"], answer: 1 },
+                    { q: "60 ÷ 5", options: ["10", "12", "15", "20"], answer: 1 },
+                    { q: "0.5 × 24", options: ["12", "48", "24.5", "10"], answer: 0 }
+                ]
+            },
+            lvl2: {
+                id: "lvl2", name: "Fractions Essentielles", time: 15, reqXP: 50,
+                questions: [
+                    // 5 Pourcentages
+                    { q: "30% de 50", options: ["10", "15", "20", "30"], answer: 1 },
+                    { q: "5% de 200", options: ["5", "10", "20", "50"], answer: 1 },
+                    { q: "15% de 40", options: ["4", "6", "8", "10"], answer: 1 },
+                    { q: "20% de 150", options: ["20", "30", "40", "50"], answer: 1 },
+                    { q: "75% de 12", options: ["6", "8", "9", "10"], answer: 2 },
+                    // 5 Fractions
+                    { q: "1/2 + 1/4", options: ["2/6", "3/4", "1.5", "4/3"], answer: 1 },
+                    { q: "2/3 × 3/2", options: ["1", "6/6", "0", "A et B"], answer: 3 },
+                    { q: "1 - 1/3", options: ["0", "2/3", "1/3", "1.3"], answer: 1 },
+                    { q: "Moitié de 1/4", options: ["1/2", "1/8", "2/4", "1/16"], answer: 1 },
+                    { q: "5/7 + 2/7", options: ["7/14", "1", "3/7", "0"], answer: 1 }
+                ]
+            },
+            lvl3: {
+                id: "lvl3", name: "Proportions & Échelles", time: 15, reqXP: 150,
+                questions: [
+                    // 5 Pourcentages
+                    { q: "40% de 25", options: ["10", "12", "15", "20"], answer: 0 },
+                    { q: "2% de 300", options: ["2", "6", "20", "60"], answer: 1 },
+                    { q: "110% de 50", options: ["51", "55", "60", "110"], answer: 1 },
+                    { q: "20% de 20% de 100", options: ["4", "20", "40", "200"], answer: 0 },
+                    { q: "Prix 20€, -10%", options: ["18€", "19€", "22€", "2€"], answer: 0 },
+                    // 5 Proportions
+                    { q: "3kg = 6€. 5kg = ?", options: ["10€", "12€", "15€", "8€"], answer: 0 },
+                    { q: "Échelle 1/100, 2cm = ?", options: ["2m", "20m", "100cm", "0.2m"], answer: 0 },
+                    { q: "1h = 60km. 30min = ?", options: ["20km", "30km", "120km", "45km"], answer: 1 },
+                    { q: "2 stylos = 3€. 6 stylos = ?", options: ["6€", "9€", "12€", "15€"], answer: 1 },
+                    { q: "Échelle 1/1000, 1cm = ?", options: ["1m", "10m", "100m", "1km"], answer: 1 }
+                ]
+            },
+            lvl4: {
+                id: "lvl4", name: "Algèbre & Équations", time: 15, reqXP: 300,
+                questions: [
+                    // 5 Pourcentages
+                    { q: "60% de 50", options: ["20", "30", "40", "60"], answer: 1 },
+                    { q: "150% de 20", options: ["25", "30", "35", "50"], answer: 1 },
+                    { q: "50% de 50%", options: ["25%", "50%", "100%", "0%"], answer: 0 },
+                    { q: "Solde -20% sur 50€", options: ["40€", "30€", "48€", "10€"], answer: 0 },
+                    { q: "10% de 0.5", options: ["0.05", "5", "0.5", "0.1"], answer: 0 },
+                    // 5 Équations
+                    { q: "2x = 18", options: ["8", "9", "16", "36"], answer: 1 },
+                    { q: "x + 7 = 15", options: ["6", "7", "8", "22"], answer: 2 },
+                    { q: "3x - 1 = 8", options: ["2", "3", "4", "9"], answer: 1 },
+                    { q: "x/2 = 10", options: ["5", "12", "20", "100"], answer: 2 },
+                    { q: "5 - x = 2", options: ["3", "-3", "7", "-7"], answer: 0 }
+                ]
+            },
+            lvl5: {
+                id: "lvl5", name: "Sprint Express", time: 10, reqXP: 500,
+                questions: [
+                    // 5 Pourcentages (Mode 10s !)
+                    { q: "10% de 90", options: ["9", "19", "90", "0.9"], answer: 0 },
+                    { q: "20% de 40", options: ["6", "8", "10", "12"], answer: 1 },
+                    { q: "25% de 100", options: ["15", "20", "25", "50"], answer: 2 },
+                    { q: "5% de 40", options: ["1", "2", "4", "5"], answer: 1 },
+                    { q: "30% de 200", options: ["30", "60", "90", "120"], answer: 1 },
+                    // 5 Sprint
+                    { q: "8 × 9", options: ["72", "64", "81", "74"], answer: 0 },
+                    { q: "12 × 11", options: ["121", "132", "142", "112"], answer: 1 },
+                    { q: "100 - 43", options: ["57", "67", "47", "63"], answer: 0 },
+                    { q: "0.25 × 16", options: ["2", "4", "6", "8"], answer: 1 },
+                    { q: "7²", options: ["14", "47", "49", "56"], answer: 2 }
+                ]
+            },
+            lvl6: {
+                id: "lvl6", name: "Racines & Carrés", time: 10, reqXP: 800,
+                questions: [
+                    // 5 Pourcentages
+                    { q: "50% de 36", options: ["16", "18", "20", "24"], answer: 1 },
+                    { q: "1% de 5000", options: ["5", "50", "500", "1"], answer: 1 },
+                    { q: "20% de 15", options: ["3", "5", "6", "1.5"], answer: 0 },
+                    { q: "Taxe 10% sur 20€", options: ["22€", "2€", "21€", "20.1€"], answer: 1 },
+                    { q: "120% de 10", options: ["1.2", "10", "12", "22"], answer: 2 },
+                    // 5 Racines/Carrés
+                    { q: "√81", options: ["7", "8", "9", "11"], answer: 2 },
+                    { q: "12²", options: ["124", "144", "24", "121"], answer: 1 },
+                    { q: "√100 + √25", options: ["15", "25", "125", "10"], answer: 0 },
+                    { q: "15²", options: ["125", "225", "250", "300"], answer: 1 },
+                    { q: "√1", options: ["0", "1", "0.5", "2"], answer: 1 }
+                ]
+            },
+            lvl7: {
+                id: "lvl7", name: "Puissances", time: 10, reqXP: 1200,
+                questions: [
+                    // 5 Pourcentages
+                    { q: "200% de 45", options: ["45", "90", "145", "4.5"], answer: 1 },
+                    { q: "10% de 10% de 100", options: ["10", "1", "0.1", "100"], answer: 1 },
+                    { q: "30% de 30", options: ["3", "6", "9", "30"], answer: 2 },
+                    { q: "2% de 50", options: ["1", "2", "5", "10"], answer: 0 },
+                    { q: "15% de 20", options: ["1.5", "3", "4", "5"], answer: 1 },
+                    // 5 Puissances
+                    { q: "10³", options: ["30", "100", "1000", "10000"], answer: 2 },
+                    { q: "2⁴", options: ["8", "16", "32", "64"], answer: 1 },
+                    { q: "10² × 10³", options: ["10⁶", "10⁵", "100⁵", "10000"], answer: 1 },
+                    { q: "3³", options: ["9", "18", "27", "81"], answer: 2 },
+                    { q: "5⁰", options: ["0", "1", "5", "10"], answer: 1 }
+                ]
+            },
+            lvl8: {
+                id: "lvl8", name: "Le Boss Final", time: 10, reqXP: 2000,
+                questions: [
+                    // 5 Pourcentages (Difficiles)
+                    { q: "17% de 100", options: ["0.17", "1.7", "17", "170"], answer: 2 },
+                    { q: "20% de 250", options: ["40", "50", "60", "75"], answer: 1 },
+                    { q: "Augmenter de 100%", options: ["× 1", "× 2", "× 100", "× 0"], answer: 1 },
+                    { q: "10% de 1", options: ["1", "0.1", "0.01", "10"], answer: 1 },
+                    { q: "0.5% de 200", options: ["1", "10", "100", "0.5"], answer: 0 },
+                    // 5 Boss
+                    { q: "19 × 21", options: ["389", "399", "401", "421"], answer: 1 },
+                    { q: "1/2 ÷ 1/4", options: ["1/8", "1/2", "2", "4"], answer: 2 },
+                    { q: "(x-5)(x+5) si x=6", options: ["1", "11", "25", "36"], answer: 0 },
+                    { q: "10⁻²", options: ["0.1", "0.01", "-20", "-100"], answer: 1 },
+                    { q: "√50 simplifiée", options: ["5√2", "2√5", "25", "10"], answer: 0 }
+                ]
+            }
         };
 
-        // --- VARIABLES GLOBALES ---
-        let currentMode = [];
-        let timeLimit = 15;
-        let currentQuestionIndex = 0;
+        const ranks = [
+            { name: "Novice", minXP: 0 },
+            { name: "Apprenti", minXP: 100 },
+            { name: "Confirmé", minXP: 300 },
+            { name: "Expert", minXP: 800 },
+            { name: "Maître", minXP: 1500 },
+            { name: "Légende", minXP: 2500 }
+        ];
+
+        /* ==========================================================================
+           LOGIQUE ET ÉTAT (STATE)
+           ========================================================================== */
+        let user = {
+            name: "",
+            avatar: "",
+            xp: 0,
+            rank: "Novice"
+        };
+
+        let currentQuiz = null;
+        let qIndex = 0;
         let score = 0;
         let timerInterval;
-        let timeLeft;
+        let timeLeft = 0;
 
-        // --- LOGIQUE DU JEU ---
-        const screens = {
-            menu: document.getElementById('menu-screen'),
-            quiz: document.getElementById('quiz-screen'),
-            result: document.getElementById('result-screen')
+        // Initialisation
+        window.onload = () => {
+            const savedUser = localStorage.getItem('mathpro_user');
+            if (savedUser) {
+                user = JSON.parse(savedUser);
+                updateUserRank();
+                goToDashboard();
+            }
         };
 
-        function showScreen(screenName) {
-            Object.values(screens).forEach(s => s.style.display = 'none');
-            screens[screenName].style.display = 'block';
+        function saveUser() {
+            localStorage.setItem('mathpro_user', JSON.stringify(user));
         }
 
-        function startQuiz(modeId, time) {
-            currentMode = quizData[modeId];
-            timeLimit = time;
-            currentQuestionIndex = 0;
+        function resetProfile() {
+            if(confirm("Veux-tu vraiment effacer toute ta progression ?")) {
+                localStorage.removeItem('mathpro_user');
+                location.reload();
+            }
+        }
+
+        /* ==========================================================================
+           NAVIGATION & UI
+           ========================================================================== */
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        /* Écran 1: Profil */
+        let selectedAvatar = '🦊';
+        function selectAvatar(el, icon) {
+            document.querySelectorAll('.avatar-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedAvatar = icon;
+        }
+
+        function createProfile() {
+            const nameInput = document.getElementById('user-name').value.trim();
+            if(nameInput.length < 2) {
+                alert("Entre un prénom valide (min 2 lettres).");
+                return;
+            }
+            user.name = nameInput;
+            user.avatar = selectedAvatar;
+            saveUser();
+            goToDashboard();
+        }
+
+        /* Écran 2: Dashboard */
+        function goToDashboard() {
+            updateUserRank();
+            document.getElementById('dash-name').innerText = user.name;
+            document.getElementById('dash-avatar').innerText = user.avatar;
+            document.getElementById('dash-rank').innerText = user.rank;
+            
+            // Calcul Bar XP
+            let currentRankIndex = ranks.findIndex(r => r.name === user.rank);
+            let nextRank = ranks[currentRankIndex + 1];
+            
+            if (nextRank) {
+                let xpDansCeNiveau = user.xp - ranks[currentRankIndex].minXP;
+                let xpRequisNiveau = nextRank.minXP - ranks[currentRankIndex].minXP;
+                let percentage = (xpDansCeNiveau / xpRequisNiveau) * 100;
+                
+                document.getElementById('dash-xp').innerText = `${user.xp} / ${nextRank.minXP} XP`;
+                document.getElementById('dash-xp-bar').style.width = `${percentage}%`;
+                document.getElementById('dash-next-rank').innerText = `Encore ${nextRank.minXP - user.xp} XP pour le rang ${nextRank.name}`;
+            } else {
+                document.getElementById('dash-xp').innerText = `${user.xp} XP`;
+                document.getElementById('dash-xp-bar').style.width = `100%`;
+                document.getElementById('dash-next-rank').innerText = `Niveau Maximum Atteint !`;
+            }
+
+            showScreen('screen-dashboard');
+        }
+
+        function updateUserRank() {
+            let newRank = ranks[0].name;
+            for(let i = ranks.length - 1; i >= 0; i--) {
+                if(user.xp >= ranks[i].minXP) {
+                    newRank = ranks[i].name;
+                    break;
+                }
+            }
+            user.rank = newRank;
+        }
+
+        /* Écran 3: Niveaux */
+        function goToLevels() {
+            const container = document.getElementById('levels-container');
+            container.innerHTML = '';
+
+            Object.values(quizDatabase).forEach(lvl => {
+                const isLocked = user.xp < lvl.reqXP;
+                const card = document.createElement('div');
+                card.className = `level-card ${isLocked ? 'locked' : ''}`;
+                
+                if(!isLocked) {
+                    card.onclick = () => startQuiz(lvl.id);
+                }
+
+                card.innerHTML = `
+                    <div class="level-info">
+                        <h3>${isLocked ? '🔒 ' : ''}${lvl.name}</h3>
+                        <p>${isLocked ? `Débloqué à ${lvl.reqXP} XP` : '10 Questions'}</p>
+                    </div>
+                    <div class="level-time">⏱ ${lvl.time}s</div>
+                `;
+                container.appendChild(card);
+            });
+
+            showScreen('screen-levels');
+        }
+
+        /* Écran 4: Quiz Logic */
+        function startQuiz(lvlId) {
+            currentQuiz = quizDatabase[lvlId];
+            qIndex = 0;
             score = 0;
-            document.getElementById('score-counter').innerText = `Score: 0`;
-            showScreen('quiz');
+            document.getElementById('quiz-mode-name').innerText = currentQuiz.name;
+            showScreen('screen-quiz');
             loadQuestion();
         }
 
         function loadQuestion() {
             clearInterval(timerInterval);
-            const qData = currentMode[currentQuestionIndex];
+            const qData = currentQuiz.questions[qIndex];
             
-            document.getElementById('question-counter').innerText = `Question ${currentQuestionIndex + 1}/10`;
-            document.getElementById('question-text').innerText = qData.q;
+            document.getElementById('quiz-counter').innerText = `Q ${qIndex + 1}/10`;
+            document.getElementById('quiz-question').innerText = qData.q;
             
-            const grid = document.getElementById('answers-grid');
+            const grid = document.getElementById('quiz-answers');
             grid.innerHTML = '';
             
             qData.options.forEach((opt, index) => {
@@ -276,20 +924,25 @@
         }
 
         function startTimer() {
-            timeLeft = timeLimit;
+            timeLeft = currentQuiz.time;
             const timerBar = document.getElementById('timer-bar');
             timerBar.style.width = '100%';
-            timerBar.style.backgroundColor = '#10b981';
+            timerBar.style.backgroundColor = 'var(--success)';
+            timerBar.style.transition = 'none'; // reset transition instantly
 
-            const step = 100 / (timeLimit * 10); // 10 updates per second
+            // Force reflow
+            void timerBar.offsetWidth; 
+            timerBar.style.transition = 'width 0.1s linear, background-color 0.3s';
+
+            const step = 100 / (currentQuiz.time * 10);
             let width = 100;
 
             timerInterval = setInterval(() => {
                 width -= step;
                 timerBar.style.width = width + '%';
 
-                if (width <= 50 && width > 20) timerBar.style.backgroundColor = '#f59e0b';
-                if (width <= 20) timerBar.style.backgroundColor = '#ef4444';
+                if (width <= 40 && width > 15) timerBar.style.backgroundColor = 'var(--primary)';
+                if (width <= 15) timerBar.style.backgroundColor = 'var(--danger)';
 
                 if (width <= 0) {
                     clearInterval(timerInterval);
@@ -300,7 +953,7 @@
 
         function checkAnswer(selectedIndex, btnElement) {
             clearInterval(timerInterval);
-            const correctIndex = currentMode[currentQuestionIndex].answer;
+            const correctIndex = currentQuiz.questions[qIndex].answer;
             const buttons = document.querySelectorAll('.ans-btn');
             
             buttons.forEach(btn => btn.disabled = true);
@@ -308,49 +961,96 @@
             if (selectedIndex === correctIndex) {
                 btnElement.classList.add('correct');
                 score++;
-                document.getElementById('score-counter').innerText = `Score: ${score}`;
             } else {
                 btnElement.classList.add('wrong');
-                buttons[correctIndex].classList.add('correct');
+                buttons[correctIndex].classList.add('correct'); // Show correct
             }
 
-            setTimeout(nextQuestion, 1000);
+            setTimeout(nextQuestion, 1200);
         }
 
         function handleTimeout() {
-            const correctIndex = currentMode[currentQuestionIndex].answer;
+            const correctIndex = currentQuiz.questions[qIndex].answer;
             const buttons = document.querySelectorAll('.ans-btn');
             buttons.forEach(btn => btn.disabled = true);
             buttons[correctIndex].classList.add('correct');
             
-            setTimeout(nextQuestion, 1000);
+            setTimeout(nextQuestion, 1200);
         }
 
         function nextQuestion() {
-            currentQuestionIndex++;
-            if (currentQuestionIndex < currentMode.length) {
+            qIndex++;
+            if (qIndex < currentQuiz.questions.length) {
                 loadQuestion();
             } else {
                 endQuiz();
             }
         }
 
+        /* Écran 5: Résultat */
         function endQuiz() {
-            showScreen('result');
-            document.getElementById('final-score').innerText = `${score}/10`;
+            const xpGained = score * 10; // 10 XP par bonne réponse
+            user.xp += xpGained;
+            saveUser();
+
+            document.getElementById('result-score').innerText = `${score}/10`;
+            document.getElementById('result-xp').innerText = `+ ${xpGained} XP gagnés`;
             
             let msg = "";
-            if(score === 10) msg = "Parfait ! Tu es un génie du calcul.";
-            else if(score >= 7) msg = "Très solide, le brevet est dans la poche !";
-            else if(score >= 4) msg = "Pas mal, mais il faut encore muscler ces réflexes.";
-            else msg = "Aïe... On retourne aux fiches de révisions !";
+            if(score === 10) msg = "Parfait ! Maîtrise totale.";
+            else if(score >= 7) msg = "Très solide !";
+            else if(score >= 4) msg = "Pas mal, continue l'entraînement.";
+            else msg = "Aïe... Révise bien tes tables !";
             
-            document.getElementById('score-message').innerText = msg;
+            document.getElementById('result-message').innerText = msg;
+            showScreen('screen-result');
         }
 
-        function returnToMenu() {
-            showScreen('menu');
+        /* Écran 6: Leaderboard (Classement Simulé) */
+        function goToLeaderboard() {
+            const container = document.getElementById('leaderboard-container');
+            container.innerHTML = '';
+
+            // Création de faux joueurs (Bots) basés sur l'XP
+            let players = [
+                { name: "Marie K.", avatar: "👑", xp: 3200 },
+                { name: "Thomas R.", avatar: "🔥", xp: 2150 },
+                { name: "Léa B.", avatar: "🐼", xp: 1800 },
+                { name: "Hugo P.", avatar: "🚀", xp: 950 },
+                { name: "Sarah M.", avatar: "🦁", xp: 420 },
+                { name: "Toi", avatar: user.avatar, xp: user.xp, isMe: true }
+            ];
+
+            // Tri décroissant
+            players.sort((a, b) => b.xp - a.xp);
+
+            players.forEach((p, index) => {
+                const item = document.createElement('div');
+                item.className = `leader-item ${p.isMe ? 'is-me' : ''}`;
+                
+                let rankVisual = `#${index + 1}`;
+                if(index === 0) rankVisual = "🥇";
+                if(index === 1) rankVisual = "🥈";
+                if(index === 2) rankVisual = "🥉";
+
+                item.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <span class="leader-rank">${rankVisual}</span>
+                        <span style="font-size: 1.5rem;">${p.avatar}</span>
+                        <span>${p.name}</span>
+                    </div>
+                    <div style="font-weight: 600; color: var(--primary);">${p.xp} XP</div>
+                `;
+                container.appendChild(item);
+            });
+
+            showScreen('screen-leaderboard');
         }
+
+        function showStats() {
+            alert(`Statistiques de ${user.name} :\n\nXP Total : ${user.xp}\nGrade Actuel : ${user.rank}\n\nContinue de jouer pour débloquer de nouveaux modes !`);
+        }
+
     </script>
 </body>
 </html>
