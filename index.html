@@ -3,771 +3,713 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="theme-color" content="#ffffff">
-    <meta name="author" content="Boris KINNOUEZAN">
-    <title>MathPro Élite - iOS Edition</title>
+    <title>Trivia Master Pro - Mobile</title>
     <style>
-        /* ==========================================================================
-           1. RESET & VARIABLES (THÈME BLANC & JAUNE OR)
-           ========================================================================== */
-        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
-
+        /* =========================================
+           1. RESET & VARIABLES (Adaptation iPhone)
+           ========================================= */
         :root {
-            --bg-main: #FAFAFA;
-            --bg-gradient: linear-gradient(135deg, #FFFFFF 0%, #FEF08A 100%);
-            --yellow-light: #FEF9C3;
-            --yellow-main: #EAB308;
-            --yellow-dark: #CA8A04;
-            --text-dark: #1E293B;
-            --text-gray: #64748B;
-            --card-bg: rgba(255, 255, 255, 0.9);
-            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-            --shadow-yellow: 0 10px 25px -5px rgba(234, 179, 8, 0.4);
-            --success: #22C55E;
-            --danger: #EF4444;
-            --radius-lg: 24px;
-            --radius-xl: 32px;
+            --primary: #FFB300; /* Jaune principal */
+            --primary-dark: #FF8F00;
+            --primary-light: #FFECB3;
+            --bg-white: #FFFFFF;
+            --text-dark: #333333;
+            --text-light: #757575;
+            --danger: #F44336;
+            --success: #4CAF50;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
         }
 
         * {
-            margin: 0; padding: 0; box-sizing: border-box;
-            font-family: 'Nunito', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none; /* Empêche la sélection de texte sur mobile */
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent; /* Enlève le flash bleu sur iPhone */
         }
 
-        /* ==========================================================================
-           2. FIX DYNAMIC VIEWPORT (ANTI-FLOTTEMENT)
-           ========================================================================== */
-        html, body {
+        body, html {
+            /* 100dvh s'adapte dynamiquement si la barre Chrome apparait/disparait */
+            height: 100dvh; 
             width: 100vw;
-            height: 100%;
-            height: 100dvh; /* S'adapte à la barre Safari/Chrome */
-            overflow: hidden; /* Bloque le scroll global */
-            background-color: var(--bg-main);
+            overflow: hidden; /* Empêche la page de flotter/scroller dans le vide */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-white) 0%, #FFF8E1 50%, var(--primary-light) 100%);
             color: var(--text-dark);
+            display: flex;
+            justify-content: center;
         }
 
-        #app-root {
+        /* Container principal : simule un écran de téléphone sur PC, prend 100% sur mobile */
+        #app-container {
             width: 100%;
+            max-width: 430px; /* Largeur max d'un iPhone Pro Max */
             height: 100%;
-            background: var(--bg-gradient);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             position: relative;
+            box-shadow: var(--shadow);
+            overflow: hidden;
             display: flex;
             flex-direction: column;
         }
 
+        /* =========================================
+           2. ANIMATIONS "INCROYABLES"
+           ========================================= */
+        @keyframes popIn {
+            0% { transform: scale(0.8) translateY(20px); opacity: 0; }
+            60% { transform: scale(1.05) translateY(-5px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOutLeft {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(-100%); opacity: 0; }
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(255, 179, 0, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 179, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 179, 0, 0); }
+        }
+
+        @keyframes floatAvatar {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes progressStripes {
+            from { background-position: 40px 0; }
+            to { background-position: 0 0; }
+        }
+
+        /* =========================================
+           3. GESTION DES ÉCRANS
+           ========================================= */
         .screen {
-            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
+            display: none;
             flex-direction: column;
-            position: absolute;
-            top: 0; left: 0;
-            background: transparent;
-            z-index: 10;
+            padding: 20px;
+            overflow-y: auto;
+            /* Scroll fluide sur iOS */
+            -webkit-overflow-scrolling: touch; 
         }
 
         .screen.active {
             display: flex;
-            animation: fadeIn 0.4s ease-out forwards;
+            animation: slideInRight 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.98); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        /* Conteneur pour scroller dans les écrans */
-        .scroll-area {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px 20px 100px 20px; /* Padding bottom pour la navbar */
-            -webkit-overflow-scrolling: touch;
-        }
-
-        /* ==========================================================================
-           3. COMPOSANTS UI IOS
-           ========================================================================== */
-        h1, h2, h3 { font-weight: 900; }
-        .text-yellow { color: var(--yellow-dark); }
+        /* =========================================
+           4. COMPOSANTS UI
+           ========================================= */
+        h1, h2, h3 { text-align: center; margin-bottom: 20px; color: var(--primary-dark); }
         
-        .card {
-            background: var(--card-bg);
-            border-radius: var(--radius-lg);
-            padding: 20px;
-            box-shadow: var(--shadow-sm);
-            border: 1px solid rgba(255,255,255,0.5);
-            backdrop-filter: blur(10px);
-            margin-bottom: 15px;
+        .logo {
+            font-size: 3rem;
+            text-align: center;
+            margin: 40px 0 20px;
+            animation: popIn 1s ease-out;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
         }
 
-        input {
-            width: 100%; padding: 18px;
-            background: #FFFFFF; border: 2px solid #E2E8F0;
-            border-radius: 16px; font-size: 1.2rem; outline: none;
-            color: var(--text-dark); transition: 0.3s;
-            text-align: center; font-weight: 700;
+        .input-group {
+            margin-bottom: 20px;
+            width: 100%;
+            animation: popIn 0.5s ease-out 0.2s both;
         }
-        input:focus { border-color: var(--yellow-main); box-shadow: 0 0 0 4px var(--yellow-light); }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--primary-light);
+            border-radius: 15px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            background: var(--bg-white);
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(255, 179, 0, 0.3);
+        }
 
         .btn {
-            width: 100%; padding: 18px; border-radius: 16px;
-            font-size: 1.2rem; font-weight: 900; border: none; cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            text-transform: uppercase; letter-spacing: 0.5px;
-        }
-        .btn:active { transform: scale(0.95); }
-        .btn-main { background: var(--yellow-main); color: #FFFFFF; box-shadow: var(--shadow-yellow); text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
-        .btn-outline { background: transparent; border: 2px solid var(--text-gray); color: var(--text-gray); }
-
-        /* Grille Avatars (Humains) */
-        .avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 30px; }
-        .avatar-opt {
-            font-size: 2.5rem; background: #FFFFFF; border: 3px solid transparent;
-            border-radius: 20px; padding: 10px 0; text-align: center; transition: 0.3s;
-            box-shadow: var(--shadow-sm);
-        }
-        .avatar-opt.selected { border-color: var(--yellow-main); background: var(--yellow-light); transform: scale(1.1) translateY(-5px); box-shadow: var(--shadow-yellow); }
-
-        /* ==========================================================================
-           4. NAVIGATION BOTTOM (TAB BAR TYPE IPHONE)
-           ========================================================================== */
-        .bottom-nav {
-            position: absolute; bottom: 0; left: 0; width: 100%;
-            height: 80px; background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(15px); border-top: 1px solid #E2E8F0;
-            display: flex; justify-content: space-around; align-items: center;
-            padding-bottom: env(safe-area-inset-bottom); /* Fix iPhone Notch */
-            z-index: 100;
-        }
-        .nav-item {
-            display: flex; flex-direction: column; align-items: center;
-            color: var(--text-gray); font-size: 0.75rem; font-weight: 700;
-            transition: 0.3s; opacity: 0.5;
-        }
-        .nav-item.active { opacity: 1; color: var(--yellow-dark); transform: translateY(-3px); }
-        .nav-icon { font-size: 1.8rem; margin-bottom: 2px; }
-
-        /* ==========================================================================
-           5. DASHBOARD & NIVEAUX
-           ========================================================================== */
-        .header-top { display: flex; justify-content: space-between; align-items: center; padding: 20px 20px 0 20px; }
-        .xp-pill { background: var(--yellow-light); color: var(--yellow-dark); padding: 8px 15px; border-radius: 20px; font-weight: 900; box-shadow: var(--shadow-sm); }
-        
-        .level-item { display: flex; align-items: center; background: #FFFFFF; border-radius: 20px; padding: 15px; margin-bottom: 15px; box-shadow: var(--shadow-sm); border: 1px solid #F1F5F9; transition: 0.2s; }
-        .level-item:active:not(.locked) { transform: scale(0.97); }
-        .level-item.locked { opacity: 0.6; filter: grayscale(100%); }
-        .level-icon-wrap { width: 60px; height: 60px; background: var(--bg-main); border-radius: 15px; display: flex; justify-content: center; align-items: center; font-size: 2rem; margin-right: 15px; }
-        .level-info { flex: 1; }
-        .level-title { font-size: 1.2rem; font-weight: 900; }
-        .level-desc { font-size: 0.85rem; color: var(--text-gray); font-weight: 700; }
-        .play-btn { width: 40px; height: 40px; background: var(--yellow-main); border-radius: 50%; color: white; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; box-shadow: var(--shadow-yellow); }
-
-        /* ==========================================================================
-           6. ÉCRAN DE QUIZ
-           ========================================================================== */
-        .quiz-header { display: flex; justify-content: space-between; font-weight: 900; padding: 20px; color: var(--text-gray); }
-        .progress-bar-bg { height: 10px; background: #E2E8F0; border-radius: 10px; margin: 0 20px 40px 20px; overflow: hidden; }
-        .progress-bar-fill { height: 100%; background: var(--yellow-main); width: 100%; border-radius: 10px; transition: width 0.1s linear; }
-        
-        .question-card { background: #FFFFFF; padding: 40px 20px; text-align: center; border-radius: 30px; margin: 0 20px 40px 20px; box-shadow: var(--shadow-lg); border: 2px solid var(--yellow-light); }
-        .question-text { font-size: 3rem; font-weight: 900; color: var(--text-dark); }
-        
-        .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 20px; }
-        .ans-btn { background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 20px; padding: 20px 10px; font-size: 1.6rem; font-weight: 900; color: var(--text-dark); box-shadow: var(--shadow-sm); transition: 0.2s; }
-        .ans-btn:active { background: var(--yellow-light); transform: scale(0.95); }
-        .ans-btn.correct { background: var(--success); border-color: var(--success); color: white; box-shadow: 0 10px 20px rgba(34,197,94,0.3); transform: scale(1.05); }
-        .ans-btn.wrong { background: var(--danger); border-color: var(--danger); color: white; animation: shake 0.4s; }
-
-        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
-
-        /* ==========================================================================
-           7. PODIUM 3D & ANIMATIONS INCROYABLES
-           ========================================================================== */
-        #confetti-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
-
-        .podium-container { display: flex; align-items: flex-end; justify-content: center; height: 300px; margin-top: 50px; perspective: 1000px; }
-        
-        .podium-slot { display: flex; flex-direction: column; align-items: center; width: 30%; opacity: 0; }
-        
-        .podium-avatar-wrap { position: relative; margin-bottom: 15px; font-size: 3rem; background: #FFF; border-radius: 50%; width: 80px; height: 80px; display: flex; justify-content: center; align-items: center; box-shadow: var(--shadow-lg); z-index: 2; }
-        .podium-score { position: absolute; bottom: -10px; background: var(--text-dark); color: white; font-size: 0.8rem; padding: 4px 10px; border-radius: 12px; font-weight: 900; }
-        
-        /* Effet 3D sur les marches du podium */
-        .podium-block { width: 100%; border-radius: 16px 16px 0 0; text-align: center; color: white; font-size: 2.5rem; font-weight: 900; padding-top: 15px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); transform-origin: bottom; transform: rotateX(10deg); box-shadow: inset 0 10px 20px rgba(255,255,255,0.3), 0 -10px 20px rgba(0,0,0,0.1); }
-        
-        .show-podium .rank-3 { animation: bounceUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.5s forwards; }
-        .show-podium .rank-2 { animation: bounceUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1s forwards; }
-        .show-podium .rank-1 { animation: bounceUp 1s cubic-bezier(0.175, 0.885, 0.32, 1.5) 1.5s forwards; z-index: 5; }
-
-        @keyframes bounceUp {
-            0% { opacity: 0; transform: translateY(100px); }
-            100% { opacity: 1; transform: translateY(0); }
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 15px;
+            animation: popIn 0.5s ease-out 0.4s both;
         }
 
-        .block-1 { height: 180px; background: linear-gradient(180deg, #FCD34D, #D97706); z-index: 3; }
-        .block-2 { height: 130px; background: linear-gradient(180deg, #E2E8F0, #94A3B8); z-index: 2; }
-        .block-3 { height: 90px; background: linear-gradient(180deg, #FDBA74, #B45309); z-index: 1; }
-        .rank-1 .podium-avatar-wrap { transform: scale(1.3); border: 4px solid #FCD34D; }
+        .btn:active {
+            transform: scale(0.95);
+        }
 
-        /* ==========================================================================
-           8. LISTES CLASSEMENT & STATS
-           ========================================================================== */
-        .list-row { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #FFFFFF; border-radius: 16px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
-        .list-row.is-me { border: 2px solid var(--yellow-main); background: var(--yellow-light); }
-        .list-rank { font-weight: 900; color: var(--text-gray); width: 30px; }
-        .list-ava { font-size: 1.8rem; margin: 0 10px; }
-        .list-name { font-weight: 800; flex: 1; }
-        .list-score { font-weight: 900; color: var(--yellow-dark); }
+        .btn.btn-play {
+            padding: 20px;
+            font-size: 1.5rem;
+            animation: pulseGlow 2s infinite;
+        }
 
-        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
-        .stat-box { background: #FFFFFF; padding: 25px 15px; border-radius: 20px; text-align: center; box-shadow: var(--shadow-sm); }
-        .stat-val { font-size: 2.5rem; font-weight: 900; color: var(--yellow-main); }
-        .stat-lbl { font-size: 0.9rem; font-weight: 700; color: var(--text-gray); text-transform: uppercase; }
+        .btn-secondary {
+            background: var(--bg-white);
+            color: var(--text-dark);
+            border: 2px solid var(--primary-light);
+            animation: none; /* Désactivé pour le menu */
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .menu-item:active { transform: scale(0.95); background: var(--primary-light); }
+        .menu-icon { font-size: 2rem; margin-bottom: 10px; display: block; }
+
+        /* =========================================
+           5. ÉCRAN DE JEU (GAME UI)
+           ========================================= */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px 0;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .round-info {
+            background: var(--primary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        /* Le Chronomètre */
+        .timer-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .timer-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--bg-white);
+            border: 8px solid var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--primary-dark);
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+        
+        .timer-circle.warning {
+            border-color: var(--danger);
+            color: var(--danger);
+            animation: popIn 0.5s infinite alternate;
+        }
+
+        /* Progression visuelle (Barre) */
+        .progress-bar-container {
+            width: 100%;
+            height: 15px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 100%;
+            background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.2) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0.2) 75%, transparent 75%, transparent);
+            background-size: 40px 40px;
+            background-color: var(--primary);
+            animation: progressStripes 1s linear infinite;
+            transition: width 1s linear, background-color 0.3s;
+        }
+
+        /* Joueurs et Avatars Réels */
+        .players-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .player-card {
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            position: relative;
+            transition: transform 0.3s;
+        }
+
+        .player-card.active-user {
+            border: 2px solid var(--primary);
+            transform: scale(1.05);
+        }
+
+        .avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary-light);
+            margin: 0 auto 10px;
+            display: block;
+            animation: floatAvatar 4s ease-in-out infinite;
+        }
+        
+        .player-card:nth-child(2) .avatar { animation-delay: 1s; }
+        .player-card:nth-child(3) .avatar { animation-delay: 2s; }
+        .player-card:nth-child(4) .avatar { animation-delay: 3s; }
+
+        .player-name {
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .player-score {
+            font-size: 1.2rem;
+            color: var(--primary-dark);
+            font-weight: 900;
+        }
+
+        .action-area {
+            margin-top: auto;
+            padding-bottom: 20px;
+        }
+
+        /* Top Bar Navigation pour les sous-menus */
+        .nav-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            margin-right: 15px;
+            cursor: pointer;
+            color: var(--text-dark);
+        }
+
+        /* Listes pour classements/statistiques */
+        .list-item {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .list-item .avatar { width: 50px; height: 50px; margin: 0 15px 0 0; animation: none; }
+        .list-rank { font-size: 1.5rem; font-weight: bold; color: var(--primary); width: 30px; }
+        .list-details { flex: 1; }
 
     </style>
 </head>
 <body>
 
-    <div id="app-root">
+<div id="app-container">
 
-        <div id="screen-login" class="screen active" style="justify-content: center; padding: 20px;">
-            <div style="text-align: center; margin-bottom: 40px;">
-                <div style="font-size: 5rem; margin-bottom: 10px; animation: bounceUp 1s ease;">👑</div>
-                <h1 style="font-size: 3rem;">Math<span class="text-yellow">Pro</span></h1>
-                <p style="color: var(--text-gray); font-weight: 700; font-size: 1.1rem;">Édition Gold - Mobile</p>
-            </div>
-
-            <div class="card" style="margin-bottom: 30px;">
-                <label style="font-weight: 900; color: var(--text-gray); margin-bottom: 15px; display: block; text-align: center;">CHOISIS TON AVATAR</label>
-                <div class="avatar-grid">
-                    <div class="avatar-opt selected" onclick="pickAvatar(this, '👨‍🎓')">👨‍🎓</div>
-                    <div class="avatar-opt" onclick="pickAvatar(this, '👩‍🎓')">👩‍🎓</div>
-                    <div class="avatar-opt" onclick="pickAvatar(this, '🧑‍💻')">🧑‍💻</div>
-                    <div class="avatar-opt" onclick="pickAvatar(this, '🕵️‍♂️')">🕵️‍♂️</div>
-                    <div class="avatar-opt" onclick="pickAvatar(this, '👨‍🎤')">👨‍🎤</div>
-                    <div class="avatar-opt" onclick="pickAvatar(this, '👩‍🎤')">👩‍🎤</div>
-                    <div class="avatar-opt" onclick="pickAvatar(this, '🧙‍♂️')">🧙‍♂️</div>
-                    <div class="avatar-opt" onclick="pickAvatar(this, '🦸‍♀️')">🦸‍♀️</div>
-                </div>
-
-                <label style="font-weight: 900; color: var(--text-gray); margin-bottom: 10px; display: block; text-align: center;">TON PSEUDO</label>
-                <input type="text" id="input-pseudo" placeholder="Ex: Alex2024" autocomplete="off" maxlength="12">
-            </div>
-
-            <button class="btn btn-main" onclick="initGame()">Commencer l'Aventure</button>
-            <p style="text-align: center; margin-top: 20px; font-weight: 700; color: var(--text-gray); font-size: 0.8rem;">Créé par Boris KINNOUEZAN</p>
+    <div id="screen-login" class="screen active">
+        <div class="logo">⚡<br>Trivia Pro</div>
+        <h2>Bienvenue !</h2>
+        <div class="input-group">
+            <label for="pseudo">Entre ton Pseudo :</label>
+            <input type="text" id="pseudo" placeholder="Ex: MasterMind99" autocomplete="off">
         </div>
-
-        <div id="screen-home" class="screen">
-            <div class="header-top">
-                <div>
-                    <h2 style="font-size: 2rem;">Salut, <span id="ui-pseudo" class="text-yellow">User</span></h2>
-                    <p style="color: var(--text-gray); font-weight: 700;">Prêt à t'entraîner ?</p>
-                </div>
-                <div class="xp-pill" id="ui-top-xp">0 XP</div>
-            </div>
-            <div class="scroll-area">
-                <h3 style="margin: 20px 0; color: var(--text-gray); text-transform: uppercase; font-size: 0.9rem;">Missions d'Entraînement</h3>
-                <div id="levels-list">
-                    </div>
-            </div>
-        </div>
-
-        <div id="screen-stats" class="screen">
-            <div class="header-top">
-                <h2 style="font-size: 2.2rem;">Ton Bilan</h2>
-            </div>
-            <div class="scroll-area">
-                <div class="card" style="text-align: center; padding: 30px;">
-                    <div style="font-size: 4rem; margin-bottom: 10px;" id="stat-ava">👨‍🎓</div>
-                    <h2 id="stat-rank" class="text-yellow" style="font-size: 2rem;">Novice</h2>
-                    <div style="background: #E2E8F0; height: 12px; border-radius: 10px; margin-top: 20px; overflow: hidden;">
-                        <div style="background: var(--yellow-main); height: 100%; width: 50%; border-radius: 10px;" id="stat-xp-bar"></div>
-                    </div>
-                    <p style="font-weight: 700; margin-top: 10px; color: var(--text-gray);" id="stat-xp-text">0 / 100 XP</p>
-                </div>
-
-                <div class="stat-grid">
-                    <div class="stat-box">
-                        <div class="stat-val" id="stat-games">0</div>
-                        <div class="stat-lbl">Parties Jouées</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-val" id="stat-correct">0</div>
-                        <div class="stat-lbl">Bonnes Rép.</div>
-                    </div>
-                    <div class="stat-box" style="grid-column: span 2;">
-                        <div class="stat-val" id="stat-winrate" style="color: var(--success);">0%</div>
-                        <div class="stat-lbl">Taux de Réussite Précision</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div id="screen-lead" class="screen">
-            <div class="header-top">
-                <h2 style="font-size: 2.2rem;">Classement</h2>
-            </div>
-            <div class="scroll-area">
-                <p style="color: var(--text-gray); font-weight: 700; margin-bottom: 20px; text-align: center;">Comparaison avec le réseau IA</p>
-                <div id="global-lead-list">
-                    </div>
-            </div>
-        </div>
-
-        <div id="screen-profile" class="screen">
-            <div class="header-top">
-                <h2 style="font-size: 2.2rem;">Paramètres</h2>
-            </div>
-            <div class="scroll-area">
-                <div class="card" style="margin-top: 20px;">
-                    <h3 style="margin-bottom: 15px;">Compte Actif</h3>
-                    <p style="font-weight: 700; color: var(--text-gray); margin-bottom: 20px;">Les données sont enregistrées localement sur cet appareil iPhone/Android.</p>
-                    <button class="btn btn-outline" style="border-color: var(--danger); color: var(--danger);" onclick="resetData()">Supprimer mon profil</button>
-                </div>
-                <div style="text-align: center; margin-top: 40px; color: var(--text-gray); font-weight: 700;">
-                    <p>MathPro V5.0 Mobile</p>
-                    <p>Code & Design : Boris KINNOUEZAN</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="bottom-nav" id="main-nav" style="display: none;">
-            <div class="nav-item active" onclick="switchTab('screen-home', this)">
-                <div class="nav-icon">🎯</div><span>Missions</span>
-            </div>
-            <div class="nav-item" onclick="switchTab('screen-stats', this)">
-                <div class="nav-icon">📊</div><span>Stats</span>
-            </div>
-            <div class="nav-item" onclick="switchTab('screen-lead', this)">
-                <div class="nav-icon">🌍</div><span>Ligue</span>
-            </div>
-            <div class="nav-item" onclick="switchTab('screen-profile', this)">
-                <div class="nav-icon">⚙️</div><span>Profil</span>
-            </div>
-        </div>
-
-        <div id="screen-quiz" class="screen" style="background: var(--bg-main);">
-            <div class="quiz-header">
-                <span id="quiz-count">Q 1/10</span>
-                <span id="quiz-title" class="text-yellow">Niveau</span>
-            </div>
-            <div class="progress-bar-bg"><div class="progress-bar-fill" id="timer-bar"></div></div>
-            
-            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px;">
-                <div class="question-card">
-                    <div class="question-text" id="quiz-q">Calcul</div>
-                </div>
-                <div class="answers-grid" id="quiz-options">
-                    </div>
-            </div>
-        </div>
-
-        <div id="screen-podium" class="screen" style="background: var(--bg-main); overflow: hidden;">
-            <canvas id="confetti-canvas"></canvas> <div style="padding: 40px 20px 0 20px; text-align: center; z-index: 10;">
-                <h2 style="font-size: 2.5rem;">Résultats</h2>
-                <p id="podium-msg" style="font-weight: 900; color: var(--success); font-size: 1.2rem; margin-top: 5px;">Excellent !</p>
-            </div>
-
-            <div class="podium-container" id="podium-stage">
-                <div class="podium-slot rank-2">
-                    <div class="podium-avatar-wrap"><span id="p2-ava">👩‍🦰</span><div class="podium-score" id="p2-score">8</div></div>
-                    <div class="podium-block block-2">2</div>
-                    <div style="font-weight: 900; margin-top: 10px;" id="p2-name">Sophie</div>
-                </div>
-                <div class="podium-slot rank-1">
-                    <div class="podium-avatar-wrap"><span id="p1-ava">👨‍🎓</span><div class="podium-score" style="background:var(--yellow-main);" id="p1-score">10</div></div>
-                    <div class="podium-block block-1">1</div>
-                    <div style="font-weight: 900; margin-top: 10px; color: var(--yellow-dark);" id="p1-name">Toi</div>
-                </div>
-                <div class="podium-slot rank-3">
-                    <div class="podium-avatar-wrap"><span id="p3-ava">👱‍♂️</span><div class="podium-score" id="p3-score">6</div></div>
-                    <div class="podium-block block-3">3</div>
-                    <div style="font-weight: 900; margin-top: 10px;" id="p3-name">Julien</div>
-                </div>
-            </div>
-
-            <div style="padding: 20px; z-index: 10; flex: 1;">
-                <div id="podium-losers" style="opacity: 0; animation: fadeIn 1s ease 2s forwards; display: flex; flex-direction: column; gap: 10px;">
-                    </div>
-            </div>
-
-            <div style="padding: 20px; z-index: 10; background: rgba(255,255,255,0.8); backdrop-filter: blur(10px);">
-                <button class="btn btn-main" onclick="closePodium()">Continuer</button>
-            </div>
-        </div>
-
+        <button class="btn" onclick="app.login()">Entrer dans l'arène</button>
     </div>
 
-    <script>
-        /* ==========================================================================
-           1. MOTEUR D'ANIMATION INCROYABLE : CONFETTIS 3D (CANVAS API)
-           Ce code génère des centaines de particules fluides pour l'effet "WOW".
-           ========================================================================== */
-        const canvas = document.getElementById('confetti-canvas');
-        const ctx = canvas.getContext('2d');
-        let confettis = [];
-        let confettiAnimationId;
-
-        const colors = ['#EAB308', '#FCD34D', '#22C55E', '#3B82F6', '#EF4444', '#A855F7'];
-
-        class Confetti {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height - canvas.height;
-                this.w = Math.random() * 10 + 5;
-                this.h = Math.random() * 10 + 5;
-                this.color = colors[Math.floor(Math.random() * colors.length)];
-                this.speedY = Math.random() * 3 + 2;
-                this.speedX = Math.random() * 2 - 1;
-                this.rotation = Math.random() * 360;
-                this.rotationSpeed = Math.random() * 5 - 2.5;
-            }
-            update() {
-                this.y += this.speedY;
-                this.x += this.speedX;
-                this.rotation += this.rotationSpeed;
-                if (this.y > canvas.height) {
-                    this.y = -10;
-                    this.x = Math.random() * canvas.width;
-                }
-            }
-            draw() {
-                ctx.save();
-                ctx.translate(this.x, this.y);
-                ctx.rotate(this.rotation * Math.PI / 180);
-                ctx.fillStyle = this.color;
-                ctx.fillRect(-this.w/2, -this.h/2, this.w, this.h);
-                ctx.restore();
-            }
-        }
-
-        function startConfetti() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            confettis = [];
-            for (let i = 0; i < 150; i++) confettis.push(new Confetti());
-            
-            function animate() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                confettis.forEach(c => { c.update(); c.draw(); });
-                confettiAnimationId = requestAnimationFrame(animate);
-            }
-            animate();
-            
-            // Arrêt automatique après 5 secondes pour économiser la batterie du téléphone
-            setTimeout(() => { cancelAnimationFrame(confettiAnimationId); ctx.clearRect(0,0,canvas.width,canvas.height); }, 5000);
-        }
-
-        /* ==========================================================================
-           2. BOTS IA : NOMS ET AVATARS RÉALISTES
-           ========================================================================== */
-        const REAL_BOTS = [
-            { id: "b1", name: "Julien", avatar: "👱‍♂️", skill: 0.8 }, // Très fort
-            { id: "b2", name: "Sophie", avatar: "👩‍🦰", skill: 0.7 }, // Forte
-            { id: "b3", name: "Maxime", avatar: "👨‍🦱", skill: 0.6 }, // Moyen
-            { id: "b4", name: "Léa", avatar: "👧", skill: 0.5 }    // Débutante
-        ];
-
-        /* ==========================================================================
-           3. BASE DE DONNÉES (AUCUNE AMBIGUITÉ)
-           ========================================================================== */
-        const DB = [
-            { id: "l1", n: "Échauffement", t: 15, req: 0, qs: [
-                {q:"10% de 50", o:["5","50","0.5","15"], a:0}, {q:"50% de 24", o:["10","12","14","20"], a:1},
-                {q:"20% de 40", o:["6","8","10","12"], a:1}, {q:"25% de 100", o:["20","25","30","50"], a:1},
-                {q:"100% de 7", o:["0","70","7","0.7"], a:2}, {q:"6 × 7", o:["42","48","36","54"], a:0},
-                {q:"-2 + 5", o:["-3","3","7","-7"], a:1}, {q:"8²", o:["16","64","80","88"], a:1},
-                {q:"20 ÷ 4", o:["4","5","6","8"], a:1}, {q:"0.5 × 12", o:["6","24","12.5","5"], a:0}
-            ]},
-            { id: "l2", n: "Fractions", t: 15, req: 100, qs: [
-                {q:"30% de 10", o:["3","6","9","30"], a:0}, {q:"5% de 200", o:["5","10","20","50"], a:1},
-                {q:"15% de 20", o:["2","3","4","5"], a:1}, {q:"20% de 150", o:["20","30","40","50"], a:1},
-                {q:"75% de 8", o:["4","6","7","8"], a:1}, {q:"1/2 + 1/2", o:["1/4","1","2/4","0"], a:1},
-                {q:"1/3 × 3", o:["1","1/9","3","0"], a:0}, {q:"1 - 1/4", o:["0","3/4","1/4","1.4"], a:1}, 
-                {q:"Moitié de 1/2", o:["1","1/4","2/2","1/8"], a:1}, {q:"2/5 + 1/5", o:["3/10","1","3/5","0"], a:2}
-            ]},
-            { id: "l3", n: "Proportions", t: 15, req: 300, qs: [
-                {q:"40% de 25", o:["10","12","15","20"], a:0}, {q:"2% de 50", o:["1","2","5","10"], a:0},
-                {q:"110% de 10", o:["10","11","12","110"], a:1}, {q:"20% de 20% de 100", o:["4","20","40","100"], a:0},
-                {q:"-10% sur 30€", o:["27€","28€","3€","33€"], a:0}, {q:"2kg=4€. 3kg=?", o:["5€","6€","8€","12€"], a:1},
-                {q:"Échelle 1/100, 5cm=?", o:["5m","50m","0.5m","500m"], a:0}, {q:"1h=80km. 15min=?", o:["15km","20km","40km","80km"], a:1}, 
-                {q:"3 stylos=6€. 1 stylo=?", o:["1€","2€","3€","6€"], a:1}, {q:"Éch 1/1000, 2cm=?", o:["2m","20m","200m","2km"], a:1}
-            ]},
-            { id: "l4", n: "Sprint 10s", t: 10, req: 600, qs: [
-                {q:"10% de 80", o:["8","18","80","0.8"], a:0}, {q:"20% de 60", o:["10","12","14","16"], a:1},
-                {q:"25% de 40", o:["5","10","15","20"], a:1}, {q:"5% de 80", o:["2","4","6","8"], a:1},
-                {q:"30% de 300", o:["30","60","90","120"], a:2}, {q:"9 × 9", o:["72","81","90","99"], a:1},
-                {q:"15 × 11", o:["155","165","175","115"], a:1}, {q:"100 - 64", o:["36","46","26","44"], a:0},
-                {q:"0.25 × 20", o:["4","5","6","10"], a:1}, {q:"11²", o:["111","121","131","144"], a:1}
-            ]}
-        ];
-
-        const RANKS = [
-            { n: "Novice", xp: 0 }, { n: "Apprenti", xp: 100 }, { n: "Confirmé", xp: 300 },
-            { n: "Expert", xp: 600 }, { n: "Maître", xp: 1000 }, { n: "Légende", xp: 2000 }
-        ];
-
-        /* ==========================================================================
-           4. GESTION D'ÉTAT & SAUVEGARDE
-           ========================================================================== */
-        let state = {
-            user: { pseudo: "", avatar: "👨‍🎓", xp: 0, games: 0, correct: 0 },
-            bots: [], // Initialisé au démarrage
-            activeQuiz: null, qIdx: 0, score: 0
-        };
-
-        function saveGame() { localStorage.setItem('mathpro_ios', JSON.stringify(state)); }
+    <div id="screen-menu" class="screen">
+        <h2 style="text-align: left; margin-top: 20px;">Salut, <span id="display-pseudo" style="color:var(--primary-dark)">Joueur</span> 👋</h2>
         
-        function loadGame() {
-            const data = localStorage.getItem('mathpro_ios');
-            if(data) {
-                state = JSON.parse(data);
-                if(state.user.pseudo) {
-                    document.getElementById('main-nav').style.display = 'flex';
-                    renderHome();
-                }
+        <button class="btn btn-play" onclick="app.startGame()">▶ JOUER</button>
+        
+        <div class="menu-grid">
+            <div class="menu-item" onclick="app.showScreen('screen-global-rank')">
+                <span class="menu-icon">🌍</span>
+                Classement Global
+            </div>
+            <div class="menu-item" onclick="app.showScreen('screen-stats')">
+                <span class="menu-icon">📊</span>
+                Tes Statistiques
+            </div>
+            <div class="menu-item" onclick="app.showScreen('screen-rules')">
+                <span class="menu-icon">📖</span>
+                Règles du jeu
+            </div>
+            <div class="menu-item" onclick="app.showScreen('screen-settings')">
+                <span class="menu-icon">⚙️</span>
+                Paramètres
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-game" class="screen">
+        <div class="game-header">
+            <div class="round-info" id="round-indicator">Manche 1 / 6</div>
+            <div style="font-weight: bold; color: var(--text-light);">En direct 🔴</div>
+        </div>
+
+        <div class="timer-container">
+            <div class="timer-circle" id="timer-display">20</div>
+        </div>
+
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="time-progress"></div>
+        </div>
+
+        <div class="players-grid" id="players-container">
+            </div>
+
+        <div class="action-area">
+            <button class="btn" id="simulate-pts-btn" onclick="app.addPointsToUser()">Répondre (Simuler +10 pts)</button>
+        </div>
+    </div>
+
+    <div id="screen-global-rank" class="screen">
+        <div class="nav-bar">
+            <button class="back-btn" onclick="app.showScreen('screen-menu')">←</button>
+            <h2>Top Mondial</h2>
+        </div>
+        <div class="list-item">
+            <div class="list-rank">1</div>
+            <img src="https://randomuser.me/api/portraits/men/32.jpg" class="avatar">
+            <div class="list-details">
+                <div class="player-name">Lucas_Pro</div>
+                <div class="player-score">14 520 pts</div>
+            </div>
+        </div>
+        <div class="list-item">
+            <div class="list-rank">2</div>
+            <img src="https://randomuser.me/api/portraits/women/44.jpg" class="avatar">
+            <div class="list-details">
+                <div class="player-name">Sophie_Win</div>
+                <div class="player-score">13 900 pts</div>
+            </div>
+        </div>
+        <div class="list-item">
+            <div class="list-rank">3</div>
+            <img src="https://randomuser.me/api/portraits/men/46.jpg" class="avatar">
+            <div class="list-details">
+                <div class="player-name">Thomas_Tk</div>
+                <div class="player-score">12 400 pts</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-stats" class="screen">
+        <div class="nav-bar">
+            <button class="back-btn" onclick="app.showScreen('screen-menu')">←</button>
+            <h2>Tes Statistiques</h2>
+        </div>
+        <div style="background: white; padding: 20px; border-radius: 15px; box-shadow: var(--shadow);">
+            <p style="margin-bottom: 10px; font-size: 1.1rem;">🔥 Victoires : <strong>42</strong></p>
+            <p style="margin-bottom: 10px; font-size: 1.1rem;">🎯 Précision : <strong>78%</strong></p>
+            <p style="margin-bottom: 10px; font-size: 1.1rem;">⏱️ Temps moyen : <strong>4.2s</strong></p>
+            <p style="margin-bottom: 10px; font-size: 1.1rem;">🏆 Rang actuel : <strong>Or III</strong></p>
+        </div>
+    </div>
+
+    <div id="screen-rules" class="screen">
+        <div class="nav-bar">
+            <button class="back-btn" onclick="app.showScreen('screen-menu')">←</button>
+            <h2>Règles</h2>
+        </div>
+        <p>Le jeu se déroule en <strong>6 manches</strong> avec des temps de plus en plus courts :</p>
+        <ul style="margin: 20px; line-height: 1.8;">
+            <li>Manche 1 & 2 : 20 secondes</li>
+            <li>Manche 3 & 4 : 15 secondes</li>
+            <li>Manche 5 & 6 : 10 secondes</li>
+        </ul>
+        <p>Sois le plus rapide pour gagner un maximum de points !</p>
+    </div>
+
+    <div id="screen-settings" class="screen">
+        <div class="nav-bar">
+            <button class="back-btn" onclick="app.showScreen('screen-menu')">←</button>
+            <h2>Paramètres</h2>
+        </div>
+        <button class="btn btn-secondary">Activer/Désactiver le Son</button>
+        <button class="btn btn-secondary">Changer d'Avatar</button>
+        <button class="btn btn-secondary" style="border-color: var(--danger); color: var(--danger);" onclick="app.logout()">Se déconnecter</button>
+    </div>
+
+    <div id="screen-result" class="screen">
+        <h1 style="margin-top: 50px; font-size: 3rem;">Terminé !</h1>
+        <h2 id="final-result-text">Calcul des scores...</h2>
+        <div id="final-podium" style="margin: 30px 0;"></div>
+        <button class="btn btn-play" onclick="app.showScreen('screen-menu')">Retour au Menu</button>
+    </div>
+
+</div>
+
+<script>
+    /**
+     * =========================================
+     * LOGIQUE DE L'APPLICATION (JAVASCRIPT)
+     * =========================================
+     */
+    const app = {
+        userPseudo: "",
+        currentScreen: "screen-login",
+        
+        // Les 6 progressions demandées : 20s, 20s, 15s, 15s, 10s, 10s
+        roundTimes: [20, 20, 15, 15, 10, 10],
+        currentRoundIndex: 0,
+        
+        timerInterval: null,
+        timeRemaining: 0,
+        
+        // Joueurs réels avec avatars réels (API randomuser)
+        players: [],
+
+        init() {
+            // Vérifie si un pseudo est déjà enregistré en cache
+            const savedPseudo = localStorage.getItem('trivia_pseudo');
+            if(savedPseudo) {
+                this.userPseudo = savedPseudo;
+                document.getElementById('display-pseudo').textContent = this.userPseudo;
+                this.showScreen('screen-menu');
             }
-        }
+        },
 
-        /* ==========================================================================
-           5. NAVIGATION UI
-           ========================================================================== */
-        function switchScreen(id) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-        }
+        showScreen(screenId) {
+            // Retire la classe active de tous les écrans
+            document.querySelectorAll('.screen').forEach(s => {
+                s.classList.remove('active');
+            });
+            // Ajoute la classe active au nouvel écran
+            document.getElementById(screenId).classList.add('active');
+            this.currentScreen = screenId;
+        },
 
-        function switchTab(screenId, navElement) {
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            navElement.classList.add('active');
-            switchScreen(screenId);
+        login() {
+            const input = document.getElementById('pseudo').value.trim();
+            if(input.length < 3) {
+                alert("Ton pseudo doit contenir au moins 3 caractères !");
+                return;
+            }
+            this.userPseudo = input;
+            localStorage.setItem('trivia_pseudo', this.userPseudo);
+            document.getElementById('display-pseudo').textContent = this.userPseudo;
+            this.showScreen('screen-menu');
+        },
+
+        logout() {
+            localStorage.removeItem('trivia_pseudo');
+            this.userPseudo = "";
+            document.getElementById('pseudo').value = "";
+            this.showScreen('screen-login');
+        },
+
+        startGame() {
+            // Initialisation des 4 joueurs (L'utilisateur + 3 bots réels)
+            this.players = [
+                { id: 'user', name: this.userPseudo, avatar: 'https://randomuser.me/api/portraits/lego/1.jpg', score: 0, isUser: true },
+                { id: 'bot1', name: 'Thomas', avatar: 'https://randomuser.me/api/portraits/men/22.jpg', score: 0, isUser: false },
+                { id: 'bot2', name: 'Marie', avatar: 'https://randomuser.me/api/portraits/women/31.jpg', score: 0, isUser: false },
+                { id: 'bot3', name: 'Lucas', avatar: 'https://randomuser.me/api/portraits/men/45.jpg', score: 0, isUser: false }
+            ];
+
+            this.currentRoundIndex = 0;
+            this.renderPlayers();
+            this.showScreen('screen-game');
+            this.startRound();
+        },
+
+        renderPlayers() {
+            const container = document.getElementById('players-container');
+            container.innerHTML = ''; // Nettoyer
             
-            if(screenId === 'screen-home') renderHome();
-            if(screenId === 'screen-stats') renderStats();
-            if(screenId === 'screen-lead') renderGlobalLead();
-        }
-
-        let selAva = '👨‍🎓';
-        function pickAvatar(el, ava) {
-            document.querySelectorAll('.avatar-opt').forEach(o => o.classList.remove('selected'));
-            el.classList.add('selected'); selAva = ava;
-        }
-
-        function initGame() {
-            const pseudo = document.getElementById('input-pseudo').value.trim();
-            if(pseudo.length < 2) return alert("Ton pseudo doit faire au moins 2 caractères !");
-            
-            state.user.pseudo = pseudo;
-            state.user.avatar = selAva;
-            
-            // Initialisation des bots avec 0 XP au départ, ils évolueront avec le joueur !
-            state.bots = REAL_BOTS.map(b => ({ ...b, xp: 0 }));
-            
-            saveGame();
-            document.getElementById('main-nav').style.display = 'flex';
-            renderHome();
-        }
-
-        function getRank(xp) {
-            for(let i=RANKS.length-1; i>=0; i--) if(xp >= RANKS[i].xp) return RANKS[i].n;
-            return RANKS[0].n;
-        }
-
-        /* ==========================================================================
-           6. RENDU DES ONGLETS
-           ========================================================================== */
-        function renderHome() {
-            switchScreen('screen-home');
-            document.getElementById('ui-pseudo').innerText = state.user.pseudo;
-            document.getElementById('ui-top-xp').innerText = state.user.xp + " XP";
-
-            const list = document.getElementById('levels-list'); list.innerHTML = '';
-            DB.forEach(l => {
-                const lock = state.user.xp < l.req;
-                list.innerHTML += `
-                    <div class="level-item ${lock ? 'locked' : ''}" ${!lock ? `onclick="prepQuiz('${l.id}')"` : ''}>
-                        <div class="level-icon-wrap">${lock ? '🔒' : '🎯'}</div>
-                        <div class="level-info">
-                            <div class="level-title">${l.n}</div>
-                            <div class="level-desc">${lock ? `Débloqué à ${l.req} XP` : `10 Q • ${l.t}s`}</div>
-                        </div>
-                        ${!lock ? `<div class="play-btn">▶</div>` : ''}
+            this.players.forEach(p => {
+                const isUserClass = p.isUser ? 'active-user' : '';
+                container.innerHTML += `
+                    <div class="player-card ${isUserClass}" id="card-${p.id}">
+                        <img src="${p.avatar}" class="avatar" alt="Avatar">
+                        <div class="player-name">${p.name}</div>
+                        <div class="player-score" id="score-${p.id}">${p.score} pts</div>
                     </div>
                 `;
             });
-        }
+        },
 
-        function renderStats() {
-            document.getElementById('stat-ava').innerText = state.user.avatar;
-            document.getElementById('stat-rank').innerText = getRank(state.user.xp);
-            
-            let cRank = RANKS.findIndex(r => r.n === getRank(state.user.xp));
-            let nRank = RANKS[cRank+1];
-            let pct = nRank ? ((state.user.xp - RANKS[cRank].xp) / (nRank.xp - RANKS[cRank].xp)) * 100 : 100;
-            document.getElementById('stat-xp-bar').style.width = pct + "%";
-            document.getElementById('stat-xp-text').innerText = nRank ? `${state.user.xp} / ${nRank.xp} XP` : "Niveau Max";
-
-            document.getElementById('stat-games').innerText = state.user.games;
-            document.getElementById('stat-correct').innerText = state.user.correct;
-            let wr = state.user.games > 0 ? Math.round((state.user.correct / (state.user.games * 10)) * 100) : 0;
-            document.getElementById('stat-winrate').innerText = wr + "%";
-        }
-
-        function renderGlobalLead() {
-            // Mélanger le joueur avec ses Bots IA pour le classement global total
-            let all = [{ name: state.user.pseudo, ava: state.user.avatar, xp: state.user.xp, isMe: true }, ...state.bots.map(b => ({ name: b.name, ava: b.avatar, xp: b.xp, isMe: false }))];
-            all.sort((a, b) => b.xp - a.xp);
-
-            const list = document.getElementById('global-lead-list'); list.innerHTML = '';
-            all.forEach((p, i) => {
-                let rVisual = i + 1;
-                if(i===0) rVisual = "👑"; if(i===1) rVisual = "🥈"; if(i===2) rVisual = "🥉";
-                list.innerHTML += `
-                    <div class="list-row ${p.isMe ? 'is-me' : ''}">
-                        <div class="list-rank">${rVisual}</div>
-                        <div class="list-ava">${p.ava}</div>
-                        <div class="list-name">${p.name}</div>
-                        <div class="list-score">${p.xp} XP</div>
-                    </div>
-                `;
-            });
-        }
-
-        function resetData() {
-            if(confirm("Attention, cette action effacera tout ton historique local. Continuer ?")) {
-                localStorage.removeItem('mathpro_ios'); location.reload();
-            }
-        }
-
-        /* ==========================================================================
-           7. MOTEUR DE QUIZ
-           ========================================================================== */
-        let timerInt;
-
-        function prepQuiz(id) {
-            document.getElementById('main-nav').style.display = 'none'; // Cacher navbar
-            state.activeQuiz = id; state.qIdx = 0; state.score = 0;
-            switchScreen('screen-quiz');
-            loadQ();
-        }
-
-        function loadQ() {
-            clearInterval(timerInt);
-            const l = DB.find(x => x.id === state.activeQuiz);
-            const q = l.qs[state.qIdx];
-            
-            document.getElementById('quiz-count').innerText = `Q ${state.qIdx + 1}/10`;
-            document.getElementById('quiz-title').innerText = l.n;
-            document.getElementById('quiz-q').innerText = q.q;
-            
-            const grid = document.getElementById('quiz-options'); grid.innerHTML = '';
-            q.o.forEach((opt, idx) => {
-                const b = document.createElement('button');
-                b.className = 'ans-btn'; b.innerText = opt;
-                b.onclick = () => verifAns(idx, b, q.a);
-                grid.appendChild(b);
-            });
-            
-            // Animation barre de temps
-            const bar = document.getElementById('timer-bar');
-            bar.style.transition = 'none'; bar.style.width = '100%'; bar.style.backgroundColor = 'var(--yellow-main)';
-            void bar.offsetWidth; bar.style.transition = 'width 0.1s linear, background-color 0.3s';
-            
-            let w = 100, step = 100 / (l.t * 10);
-            timerInt = setInterval(() => {
-                w -= step; bar.style.width = w + '%';
-                if(w < 40) bar.style.backgroundColor = 'var(--danger)';
-                if(w <= 0) { clearInterval(timerInt); document.querySelectorAll('.ans-btn')[q.a].classList.add('correct'); setTimeout(nextQ, 1000); }
-            }, 100);
-        }
-
-        function verifAns(idx, btn, corIdx) {
-            clearInterval(timerInt);
-            document.querySelectorAll('.ans-btn').forEach(b => b.disabled = true);
-            if(idx === corIdx) {
-                btn.classList.add('correct'); state.score++; state.user.correct++;
-            } else {
-                btn.classList.add('wrong'); document.querySelectorAll('.ans-btn')[corIdx].classList.add('correct');
-            }
-            setTimeout(nextQ, 1000);
-        }
-
-        function nextQ() {
-            state.qIdx++;
-            if(state.qIdx < 10) loadQ(); else finQuiz();
-        }
-
-        /* ==========================================================================
-           8. FIN DE PARTIE & LOGIQUE DE CLASSEMENT IMMÉDIAT
-           ========================================================================== */
-        function finQuiz() {
-            state.user.games++;
-            let xpGagné = state.score * 20 + (state.score === 10 ? 100 : 0);
-            state.user.xp += xpGagné;
-
-            // Logique de Match des Bots
-            let match = [{ name: state.user.pseudo, ava: state.user.avatar, sc: state.score, isMe: true }];
-            state.bots.forEach(b => {
-                let scBot = 0;
-                for(let i=0; i<10; i++) if(Math.random() < b.skill) scBot++;
-                b.xp += (scBot * 20); // Les bots gagnent de l'XP
-                match.push({ name: b.name, ava: b.avatar, sc: scBot, isMe: false });
-            });
-            
-            saveGame(); // Sauvegarde globale des nouvelles Stats
-
-            // Tri par score pour le Podium du match
-            match.sort((a, b) => b.sc - a.sc);
-
-            // Interface Podium
-            document.getElementById('podium-msg').innerText = `${state.score}/10 • +${xpGagné} XP`;
-
-            function setPod(r, p) {
-                document.getElementById(`p${r}-ava`).innerText = p.ava;
-                document.getElementById(`p${r}-score`).innerText = p.sc;
-                document.getElementById(`p${r}-name`).innerText = p.name;
-                document.getElementById(`p${r}-name`).style.color = p.isMe ? "var(--yellow-main)" : "var(--text-dark)";
-            }
-            setPod(1, match[0]); setPod(2, match[1]); setPod(3, match[2]);
-
-            // 4ème et 5ème place
-            const losers = document.getElementById('podium-losers'); losers.innerHTML = '';
-            for(let i=3; i<5; i++) {
-                let p = match[i];
-                losers.innerHTML += `
-                    <div class="list-row ${p.isMe ? 'is-me' : ''}" style="padding: 10px; margin-bottom: 5px;">
-                        <span style="font-weight:900; color:var(--text-gray);">#${i+1}</span>
-                        <span style="font-size:1.5rem; margin:0 10px;">${p.ava}</span>
-                        <span style="font-weight:800; flex:1;">${p.name}</span>
-                        <span style="font-weight:900;">${p.sc}</span>
-                    </div>`;
+        startRound() {
+            if(this.currentRoundIndex >= this.roundTimes.length) {
+                this.endGame();
+                return;
             }
 
-            switchScreen('screen-podium');
+            // Mise à jour UI
+            document.getElementById('round-indicator').textContent = `Manche ${this.currentRoundIndex + 1} / 6`;
             
-            // Animation WOW (Confettis + Pop 3D)
+            const totalTime = this.roundTimes[this.currentRoundIndex];
+            this.timeRemaining = totalTime;
+            
+            const timerDisplay = document.getElementById('timer-display');
+            const progressBar = document.getElementById('time-progress');
+            
+            timerDisplay.textContent = this.timeRemaining;
+            timerDisplay.classList.remove('warning');
+            progressBar.style.width = '100%';
+            progressBar.style.backgroundColor = 'var(--primary)';
+
+            // Lancement du chrono
+            clearInterval(this.timerInterval);
+            
+            // Animation fluide de la barre de progression
             setTimeout(() => {
-                document.getElementById('screen-podium').classList.add('show-podium');
-                if(match[0].isMe) startConfetti(); // Confettis uniquement si l'élève est 1er !
+                progressBar.style.transition = `width ${totalTime}s linear, background-color 0.3s`;
+                progressBar.style.width = '0%';
             }, 100);
+
+            this.timerInterval = setInterval(() => {
+                this.timeRemaining--;
+                timerDisplay.textContent = this.timeRemaining;
+
+                // Simulation des scores des bots aléatoirement
+                this.simulateBots();
+
+                // Gestion de la couleur du chrono (rouge aux 5 dernières secondes)
+                if(this.timeRemaining <= 5) {
+                    timerDisplay.classList.add('warning');
+                    progressBar.style.backgroundColor = 'var(--danger)';
+                }
+
+                if(this.timeRemaining <= 0) {
+                    clearInterval(this.timerInterval);
+                    this.nextRound();
+                }
+            }, 1000);
+        },
+
+        nextRound() {
+            this.currentRoundIndex++;
+            // Petite pause avant la prochaine manche
+            setTimeout(() => {
+                this.startRound();
+            }, 1000);
+        },
+
+        simulateBots() {
+            // Chance aléatoire que les bots gagnent des points pendant la seconde
+            this.players.forEach(p => {
+                if(!p.isUser && Math.random() > 0.7) { // 30% de chance d'avoir des points par seconde
+                    p.score += Math.floor(Math.random() * 15) + 5;
+                    document.getElementById(`score-${p.id}`).textContent = `${p.score} pts`;
+                    
+                    // Petite animation de score
+                    const card = document.getElementById(`card-${p.id}`);
+                    card.style.transform = 'scale(1.1)';
+                    setTimeout(() => card.style.transform = 'scale(1)', 200);
+                }
+            });
+        },
+
+        addPointsToUser() {
+            // Fonction appelée quand le joueur clique sur "Répondre"
+            const user = this.players.find(p => p.isUser);
+            user.score += 10;
+            document.getElementById(`score-user`).textContent = `${user.score} pts`;
+            
+            const card = document.getElementById(`card-user`);
+            card.style.transform = 'scale(1.15)';
+            setTimeout(() => card.style.transform = 'scale(1.05)', 200);
+        },
+
+        endGame() {
+            clearInterval(this.timerInterval);
+            
+            // Trier les joueurs par score (du plus grand au plus petit)
+            this.players.sort((a, b) => b.score - a.score);
+            
+            // Trouver la position de l'utilisateur
+            const userRank = this.players.findIndex(p => p.isUser) + 1;
+            
+            const resultText = document.getElementById('final-result-text');
+            if(userRank === 1) resultText.textContent = "🏆 Tu as GAGNÉ !";
+            else if(userRank === 2) resultText.textContent = "🥈 Pas mal, 2ème !";
+            else resultText.textContent = `Tu as fini ${userRank}ème.`;
+
+            // Afficher le podium
+            let podiumHTML = '';
+            this.players.forEach((p, index) => {
+                podiumHTML += `
+                    <div class="list-item" style="${p.isUser ? 'border: 2px solid var(--primary);' : ''}">
+                        <div class="list-rank">${index + 1}</div>
+                        <img src="${p.avatar}" class="avatar" style="animation: none;">
+                        <div class="list-details">
+                            <div class="player-name">${p.name} ${p.isUser ? '(Toi)' : ''}</div>
+                            <div class="player-score">${p.score} pts</div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('final-podium').innerHTML = podiumHTML;
+
+            this.showScreen('screen-result');
         }
+    };
 
-        function closePodium() {
-            document.getElementById('screen-podium').classList.remove('show-podium');
-            document.getElementById('main-nav').style.display = 'flex'; // Remettre navbar
-            document.querySelectorAll('.nav-item')[0].classList.add('active'); // Retour sur tab Home
-            renderHome();
-        }
+    // Lancer l'initialisation au chargement de la page
+    window.onload = () => app.init();
 
-        // Lancement auto si données existent
-        window.onload = loadGame;
-
-    </script>
+</script>
 </body>
 </html>
