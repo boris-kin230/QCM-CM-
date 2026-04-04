@@ -475,17 +475,17 @@
         ];
 
         /* ==========================================================================
-           3. BASE DE DONNÉES (AJOUT DES 6 PROGRESSIONS AVEC CHRONOS EXACTS)
+           3. BASE DE DONNÉES (AUCUNE AMBIGUITÉ)
            ========================================================================== */
         const DB = [
-            { id: "l1", n: "Échauffement", t: 20, req: 0, qs: [
+            { id: "l1", n: "Échauffement", t: 15, req: 0, qs: [
                 {q:"10% de 50", o:["5","50","0.5","15"], a:0}, {q:"50% de 24", o:["10","12","14","20"], a:1},
                 {q:"20% de 40", o:["6","8","10","12"], a:1}, {q:"25% de 100", o:["20","25","30","50"], a:1},
                 {q:"100% de 7", o:["0","70","7","0.7"], a:2}, {q:"6 × 7", o:["42","48","36","54"], a:0},
                 {q:"-2 + 5", o:["-3","3","7","-7"], a:1}, {q:"8²", o:["16","64","80","88"], a:1},
                 {q:"20 ÷ 4", o:["4","5","6","8"], a:1}, {q:"0.5 × 12", o:["6","24","12.5","5"], a:0}
             ]},
-            { id: "l2", n: "Fractions", t: 20, req: 100, qs: [
+            { id: "l2", n: "Fractions", t: 15, req: 100, qs: [
                 {q:"30% de 10", o:["3","6","9","30"], a:0}, {q:"5% de 200", o:["5","10","20","50"], a:1},
                 {q:"15% de 20", o:["2","3","4","5"], a:1}, {q:"20% de 150", o:["20","30","40","50"], a:1},
                 {q:"75% de 8", o:["4","6","7","8"], a:1}, {q:"1/2 + 1/2", o:["1/4","1","2/4","0"], a:1},
@@ -499,26 +499,12 @@
                 {q:"Échelle 1/100, 5cm=?", o:["5m","50m","0.5m","500m"], a:0}, {q:"1h=80km. 15min=?", o:["15km","20km","40km","80km"], a:1}, 
                 {q:"3 stylos=6€. 1 stylo=?", o:["1€","2€","3€","6€"], a:1}, {q:"Éch 1/1000, 2cm=?", o:["2m","20m","200m","2km"], a:1}
             ]},
-            { id: "l4", n: "Calcul Rapide", t: 15, req: 600, qs: [
+            { id: "l4", n: "Sprint 10s", t: 10, req: 600, qs: [
                 {q:"10% de 80", o:["8","18","80","0.8"], a:0}, {q:"20% de 60", o:["10","12","14","16"], a:1},
                 {q:"25% de 40", o:["5","10","15","20"], a:1}, {q:"5% de 80", o:["2","4","6","8"], a:1},
                 {q:"30% de 300", o:["30","60","90","120"], a:2}, {q:"9 × 9", o:["72","81","90","99"], a:1},
                 {q:"15 × 11", o:["155","165","175","115"], a:1}, {q:"100 - 64", o:["36","46","26","44"], a:0},
                 {q:"0.25 × 20", o:["4","5","6","10"], a:1}, {q:"11²", o:["111","121","131","144"], a:1}
-            ]},
-            { id: "l5", n: "Sprint Avancé", t: 10, req: 1000, qs: [
-                {q:"2³", o:["6","8","16","4"], a:1}, {q:"√81", o:["7","8","9","10"], a:2},
-                {q:"15% de 200", o:["15","30","45","60"], a:1}, {q:"50 - 15 × 2", o:["70","20","35","100"], a:1},
-                {q:"1/2 + 1/4", o:["2/6","3/4","1/6","1.5"], a:1}, {q:"12 × 12", o:["124","144","164","122"], a:1},
-                {q:"10³", o:["100","1000","10000","30"], a:1}, {q:"(-3) × (-4)", o:["-12","12","-7","7"], a:1},
-                {q:"20% de 25", o:["2","4","5","10"], a:2}, {q:"4! (factor)", o:["16","24","12","8"], a:1}
-            ]},
-            { id: "l6", n: "Élite", t: 10, req: 1500, qs: [
-                {q:"13 × 13", o:["169","159","196","133"], a:0}, {q:"25% de 360", o:["80","90","100","120"], a:1},
-                {q:"√144", o:["10","12","14","16"], a:1}, {q:"1/3 de 90", o:["20","30","40","60"], a:1},
-                {q:"2⁴", o:["8","12","16","32"], a:2}, {q:"10% de 10% de 100", o:["1","10","0.1","100"], a:0},
-                {q:"7 × 8 + 4", o:["56","60","64","68"], a:1}, {q:"3/4 de 40", o:["10","20","30","40"], a:2},
-                {q:"1 - 0.25 - 0.1", o:["0.65","0.75","0.55","0.85"], a:0}, {q:"99 + 99", o:["198","189","199","208"], a:0}
             ]}
         ];
 
@@ -588,19 +574,200 @@
             renderHome();
         }
 
-        /* Fonction qui était coupée à la fin de ton message complétée ici : */
         function getRank(xp) {
-            let currentRank = RANKS[0];
-            for (let i = 0; i < RANKS.length; i++) {
-                if (xp >= RANKS[i].xp) {
-                    currentRank = RANKS[i];
-                }
-            }
-            return currentRank;
+            for(let i=RANKS.length-1; i>=0; i--) if(xp >= RANKS[i].xp) return RANKS[i].n;
+            return RANKS[0].n;
         }
 
-        // Reste des fonctions JS à ajouter ici si besoin (renderHome, startLevel, etc.)
-        
+        /* ==========================================================================
+           6. RENDU DES ONGLETS
+           ========================================================================== */
+        function renderHome() {
+            switchScreen('screen-home');
+            document.getElementById('ui-pseudo').innerText = state.user.pseudo;
+            document.getElementById('ui-top-xp').innerText = state.user.xp + " XP";
+
+            const list = document.getElementById('levels-list'); list.innerHTML = '';
+            DB.forEach(l => {
+                const lock = state.user.xp < l.req;
+                list.innerHTML += `
+                    <div class="level-item ${lock ? 'locked' : ''}" ${!lock ? `onclick="prepQuiz('${l.id}')"` : ''}>
+                        <div class="level-icon-wrap">${lock ? '🔒' : '🎯'}</div>
+                        <div class="level-info">
+                            <div class="level-title">${l.n}</div>
+                            <div class="level-desc">${lock ? `Débloqué à ${l.req} XP` : `10 Q • ${l.t}s`}</div>
+                        </div>
+                        ${!lock ? `<div class="play-btn">▶</div>` : ''}
+                    </div>
+                `;
+            });
+        }
+
+        function renderStats() {
+            document.getElementById('stat-ava').innerText = state.user.avatar;
+            document.getElementById('stat-rank').innerText = getRank(state.user.xp);
+            
+            let cRank = RANKS.findIndex(r => r.n === getRank(state.user.xp));
+            let nRank = RANKS[cRank+1];
+            let pct = nRank ? ((state.user.xp - RANKS[cRank].xp) / (nRank.xp - RANKS[cRank].xp)) * 100 : 100;
+            document.getElementById('stat-xp-bar').style.width = pct + "%";
+            document.getElementById('stat-xp-text').innerText = nRank ? `${state.user.xp} / ${nRank.xp} XP` : "Niveau Max";
+
+            document.getElementById('stat-games').innerText = state.user.games;
+            document.getElementById('stat-correct').innerText = state.user.correct;
+            let wr = state.user.games > 0 ? Math.round((state.user.correct / (state.user.games * 10)) * 100) : 0;
+            document.getElementById('stat-winrate').innerText = wr + "%";
+        }
+
+        function renderGlobalLead() {
+            // Mélanger le joueur avec ses Bots IA pour le classement global total
+            let all = [{ name: state.user.pseudo, ava: state.user.avatar, xp: state.user.xp, isMe: true }, ...state.bots.map(b => ({ name: b.name, ava: b.avatar, xp: b.xp, isMe: false }))];
+            all.sort((a, b) => b.xp - a.xp);
+
+            const list = document.getElementById('global-lead-list'); list.innerHTML = '';
+            all.forEach((p, i) => {
+                let rVisual = i + 1;
+                if(i===0) rVisual = "👑"; if(i===1) rVisual = "🥈"; if(i===2) rVisual = "🥉";
+                list.innerHTML += `
+                    <div class="list-row ${p.isMe ? 'is-me' : ''}">
+                        <div class="list-rank">${rVisual}</div>
+                        <div class="list-ava">${p.ava}</div>
+                        <div class="list-name">${p.name}</div>
+                        <div class="list-score">${p.xp} XP</div>
+                    </div>
+                `;
+            });
+        }
+
+        function resetData() {
+            if(confirm("Attention, cette action effacera tout ton historique local. Continuer ?")) {
+                localStorage.removeItem('mathpro_ios'); location.reload();
+            }
+        }
+
+        /* ==========================================================================
+           7. MOTEUR DE QUIZ
+           ========================================================================== */
+        let timerInt;
+
+        function prepQuiz(id) {
+            document.getElementById('main-nav').style.display = 'none'; // Cacher navbar
+            state.activeQuiz = id; state.qIdx = 0; state.score = 0;
+            switchScreen('screen-quiz');
+            loadQ();
+        }
+
+        function loadQ() {
+            clearInterval(timerInt);
+            const l = DB.find(x => x.id === state.activeQuiz);
+            const q = l.qs[state.qIdx];
+            
+            document.getElementById('quiz-count').innerText = `Q ${state.qIdx + 1}/10`;
+            document.getElementById('quiz-title').innerText = l.n;
+            document.getElementById('quiz-q').innerText = q.q;
+            
+            const grid = document.getElementById('quiz-options'); grid.innerHTML = '';
+            q.o.forEach((opt, idx) => {
+                const b = document.createElement('button');
+                b.className = 'ans-btn'; b.innerText = opt;
+                b.onclick = () => verifAns(idx, b, q.a);
+                grid.appendChild(b);
+            });
+            
+            // Animation barre de temps
+            const bar = document.getElementById('timer-bar');
+            bar.style.transition = 'none'; bar.style.width = '100%'; bar.style.backgroundColor = 'var(--yellow-main)';
+            void bar.offsetWidth; bar.style.transition = 'width 0.1s linear, background-color 0.3s';
+            
+            let w = 100, step = 100 / (l.t * 10);
+            timerInt = setInterval(() => {
+                w -= step; bar.style.width = w + '%';
+                if(w < 40) bar.style.backgroundColor = 'var(--danger)';
+                if(w <= 0) { clearInterval(timerInt); document.querySelectorAll('.ans-btn')[q.a].classList.add('correct'); setTimeout(nextQ, 1000); }
+            }, 100);
+        }
+
+        function verifAns(idx, btn, corIdx) {
+            clearInterval(timerInt);
+            document.querySelectorAll('.ans-btn').forEach(b => b.disabled = true);
+            if(idx === corIdx) {
+                btn.classList.add('correct'); state.score++; state.user.correct++;
+            } else {
+                btn.classList.add('wrong'); document.querySelectorAll('.ans-btn')[corIdx].classList.add('correct');
+            }
+            setTimeout(nextQ, 1000);
+        }
+
+        function nextQ() {
+            state.qIdx++;
+            if(state.qIdx < 10) loadQ(); else finQuiz();
+        }
+
+        /* ==========================================================================
+           8. FIN DE PARTIE & LOGIQUE DE CLASSEMENT IMMÉDIAT
+           ========================================================================== */
+        function finQuiz() {
+            state.user.games++;
+            let xpGagné = state.score * 20 + (state.score === 10 ? 100 : 0);
+            state.user.xp += xpGagné;
+
+            // Logique de Match des Bots
+            let match = [{ name: state.user.pseudo, ava: state.user.avatar, sc: state.score, isMe: true }];
+            state.bots.forEach(b => {
+                let scBot = 0;
+                for(let i=0; i<10; i++) if(Math.random() < b.skill) scBot++;
+                b.xp += (scBot * 20); // Les bots gagnent de l'XP
+                match.push({ name: b.name, ava: b.avatar, sc: scBot, isMe: false });
+            });
+            
+            saveGame(); // Sauvegarde globale des nouvelles Stats
+
+            // Tri par score pour le Podium du match
+            match.sort((a, b) => b.sc - a.sc);
+
+            // Interface Podium
+            document.getElementById('podium-msg').innerText = `${state.score}/10 • +${xpGagné} XP`;
+
+            function setPod(r, p) {
+                document.getElementById(`p${r}-ava`).innerText = p.ava;
+                document.getElementById(`p${r}-score`).innerText = p.sc;
+                document.getElementById(`p${r}-name`).innerText = p.name;
+                document.getElementById(`p${r}-name`).style.color = p.isMe ? "var(--yellow-main)" : "var(--text-dark)";
+            }
+            setPod(1, match[0]); setPod(2, match[1]); setPod(3, match[2]);
+
+            // 4ème et 5ème place
+            const losers = document.getElementById('podium-losers'); losers.innerHTML = '';
+            for(let i=3; i<5; i++) {
+                let p = match[i];
+                losers.innerHTML += `
+                    <div class="list-row ${p.isMe ? 'is-me' : ''}" style="padding: 10px; margin-bottom: 5px;">
+                        <span style="font-weight:900; color:var(--text-gray);">#${i+1}</span>
+                        <span style="font-size:1.5rem; margin:0 10px;">${p.ava}</span>
+                        <span style="font-weight:800; flex:1;">${p.name}</span>
+                        <span style="font-weight:900;">${p.sc}</span>
+                    </div>`;
+            }
+
+            switchScreen('screen-podium');
+            
+            // Animation WOW (Confettis + Pop 3D)
+            setTimeout(() => {
+                document.getElementById('screen-podium').classList.add('show-podium');
+                if(match[0].isMe) startConfetti(); // Confettis uniquement si l'élève est 1er !
+            }, 100);
+        }
+
+        function closePodium() {
+            document.getElementById('screen-podium').classList.remove('show-podium');
+            document.getElementById('main-nav').style.display = 'flex'; // Remettre navbar
+            document.querySelectorAll('.nav-item')[0].classList.add('active'); // Retour sur tab Home
+            renderHome();
+        }
+
+        // Lancement auto si données existent
+        window.onload = loadGame;
+
     </script>
 </body>
 </html>
