@@ -404,71 +404,99 @@
             }
         };
 
-        // --- GÉNÉRATEUR STRICT : 5 Pourcentages, 2 Équations, 2 Fractions, 1 Prix ---
+ // --- MOTEUR DE MATHS : 60 questions uniques, difficulté progressive ---
         const MathEngine = {
-            // Pools pour éviter les générateurs de texte trop complexes
-            fractions: [
-                { q: "1/2 + 1/4", ans: "3/4", opts: ["1/4", "3/4", "1/8", "1/2"] },
-                { q: "1/3 + 1/3", ans: "2/3", opts: ["1/6", "2/6", "2/3", "1"] },
-                { q: "3/4 × 2/3", ans: "1/2", opts: ["5/12", "1/2", "6/7", "1"] },
-                { q: "1 - 1/5", ans: "4/5", opts: ["1/5", "4/5", "5/4", "0"] },
-                { q: "1/2 × 1/2", ans: "1/4", opts: ["1", "1/4", "1/2", "0"] },
-                { q: "3/5 + 1/5", ans: "4/5", opts: ["2/5", "4/5", "3/10", "4/10"] }
-            ],
-            prices: [
-                { q: "Jeu à 50€ avec 20% de remise. Prix ?", ans: "40€", opts: ["30€", "40€", "45€", "10€"] },
-                { q: "Prix HT: 100€. TVA: 20%. Prix TTC ?", ans: "120€", opts: ["120€", "100€", "80€", "140€"] },
-                { q: "Article à 80€, soldé à -50%. Prix ?", ans: "40€", opts: ["30€", "40€", "50€", "60€"] },
-                { q: "Achat de 20€ + 5€ de livraison", ans: "25€", opts: ["20€", "25€", "30€", "15€"] }
-            ],
-
-            genPercentage() {
-                const percentPool = [5, 10, 20, 25, 40, 50, 75];
-                let p = percentPool[Math.floor(Math.random() * percentPool.length)];
-                let v = Math.floor(Math.random() * 10 + 2) * 20; 
-                let ans = (p * v) / 100;
-                let opts = [ans.toString()];
-                while(opts.length < 4) {
-                    let fake = ans + (Math.floor(Math.random() * 20) - 10);
-                    if(fake !== ans && fake >= 0 && !opts.includes(fake.toString())) opts.push(fake.toString());
-                }
-                return { q: `${p}% de ${v}`, ans: ans.toString(), opts: opts.sort(() => Math.random() - 0.5) };
-            },
-
-            genEquation() {
-                let a = Math.floor(Math.random() * 4) + 2; // 2 to 5
-                let x = Math.floor(Math.random() * 10) + 1; // 1 to 10
-                let b = Math.floor(Math.random() * 10) + 1; // 1 to 10
-                let isPlus = Math.random() > 0.5;
-                let c = isPlus ? (a * x + b) : (a * x - b);
-                let q = `${a}x ${isPlus ? '+' : '-'} ${b} = ${c}`;
-                let ans = x;
-                let opts = [ans.toString()];
-                while(opts.length < 4) {
-                    let fake = ans + (Math.floor(Math.random() * 6) - 3);
-                    if(fake !== ans && fake > 0 && !opts.includes(fake.toString())) opts.push(fake.toString());
-                }
-                return { q: q, ans: ans.toString(), opts: opts.sort(() => Math.random() - 0.5) };
-            },
-
-            genFraction() {
-                let item = this.fractions[Math.floor(Math.random() * this.fractions.length)];
-                return { q: item.q, ans: item.ans, opts: [...item.opts].sort(() => Math.random() - 0.5) };
-            },
-
-            genPrice() {
-                let item = this.prices[Math.floor(Math.random() * this.prices.length)];
-                return { q: item.q, ans: item.ans, opts: [...item.opts].sort(() => Math.random() - 0.5) };
+            // 6 sections x 10 questions (5 Pourcentages, 2 Équations, 2 Fractions, 1 Prix)
+            questionsBank: {
+                1: [ // Débutant I
+                    { q: "10% de 50", ans: "5", opts: ["5", "10", "15", "50"] },
+                    { q: "50% de 20", ans: "10", opts: ["5", "10", "15", "20"] },
+                    { q: "20% de 40", ans: "8", opts: ["4", "8", "12", "20"] },
+                    { q: "25% de 80", ans: "20", opts: ["15", "20", "25", "40"] },
+                    { q: "100% de 35", ans: "35", opts: ["0", "15", "35", "70"] },
+                    { q: "x + 2 = 5", ans: "3", opts: ["2", "3", "4", "5"] },
+                    { q: "2x = 6", ans: "3", opts: ["2", "3", "4", "6"] },
+                    { q: "1/2 + 1/2", ans: "1", opts: ["1/4", "1/2", "1", "2"] },
+                    { q: "1/4 + 1/4", ans: "1/2", opts: ["1/8", "1/4", "1/2", "1"] },
+                    { q: "10€ avec -50%", ans: "5€", opts: ["2€", "5€", "8€", "15€"] }
+                ],
+                2: [ // Débutant II
+                    { q: "10% de 120", ans: "12", opts: ["10", "12", "15", "120"] },
+                    { q: "50% de 44", ans: "22", opts: ["11", "22", "40", "44"] },
+                    { q: "20% de 60", ans: "12", opts: ["6", "12", "20", "60"] },
+                    { q: "25% de 40", ans: "10", opts: ["5", "10", "15", "20"] },
+                    { q: "75% de 100", ans: "75", opts: ["25", "50", "75", "100"] },
+                    { q: "x - 3 = 7", ans: "10", opts: ["4", "7", "10", "13"] },
+                    { q: "3x = 12", ans: "4", opts: ["3", "4", "6", "9"] },
+                    { q: "3/4 - 1/4", ans: "1/2", opts: ["1/4", "1/2", "3/8", "1"] },
+                    { q: "1/3 + 1/3", ans: "2/3", opts: ["1/6", "2/6", "2/3", "1"] },
+                    { q: "20€ + 5€ livraison", ans: "25€", opts: ["20€", "25€", "30€", "15€"] }
+                ],
+                3: [ // Intermédiaire I
+                    { q: "5% de 200", ans: "10", opts: ["5", "10", "15", "20"] },
+                    { q: "15% de 100", ans: "15", opts: ["5", "10", "15", "100"] },
+                    { q: "30% de 50", ans: "15", opts: ["15", "30", "45", "50"] },
+                    { q: "40% de 50", ans: "20", opts: ["10", "20", "30", "40"] },
+                    { q: "60% de 200", ans: "120", opts: ["60", "100", "120", "160"] },
+                    { q: "2x + 1 = 7", ans: "3", opts: ["2", "3", "4", "6"] },
+                    { q: "x / 2 = 4", ans: "8", opts: ["2", "4", "6", "8"] },
+                    { q: "1/2 + 1/4", ans: "3/4", opts: ["2/6", "3/4", "1/8", "1"] },
+                    { q: "1 - 1/3", ans: "2/3", opts: ["1/3", "2/3", "4/3", "0"] },
+                    { q: "50€ avec -20%", ans: "40€", opts: ["30€", "40€", "45€", "10€"] }
+                ],
+                4: [ // Intermédiaire II
+                    { q: "2% de 500", ans: "10", opts: ["2", "5", "10", "20"] },
+                    { q: "12% de 50", ans: "6", opts: ["6", "12", "24", "50"] },
+                    { q: "45% de 200", ans: "90", opts: ["45", "90", "100", "135"] },
+                    { q: "80% de 50", ans: "40", opts: ["20", "40", "60", "80"] },
+                    { q: "150% de 40", ans: "60", opts: ["40", "60", "80", "150"] },
+                    { q: "3x - 2 = 10", ans: "4", opts: ["2", "3", "4", "8"] },
+                    { q: "4x = 20", ans: "5", opts: ["4", "5", "6", "16"] },
+                    { q: "1/2 × 1/2", ans: "1/4", opts: ["1", "1/4", "1/2", "0"] },
+                    { q: "2/5 + 1/5", ans: "3/5", opts: ["1/5", "3/5", "3/10", "1"] },
+                    { q: "80€ avec -25%", ans: "60€", opts: ["20€", "40€", "60€", "80€"] }
+                ],
+                5: [ // Expert I
+                    { q: "3% de 300", ans: "9", opts: ["3", "6", "9", "12"] },
+                    { q: "15% de 40", ans: "6", opts: ["6", "10", "15", "20"] },
+                    { q: "35% de 200", ans: "70", opts: ["35", "70", "100", "135"] },
+                    { q: "90% de 150", ans: "135", opts: ["90", "120", "135", "150"] },
+                    { q: "110% de 50", ans: "55", opts: ["50", "55", "60", "110"] },
+                    { q: "5x + 5 = 30", ans: "5", opts: ["4", "5", "6", "25"] },
+                    { q: "2x - 4 = 8", ans: "6", opts: ["2", "4", "6", "12"] },
+                    { q: "3/4 × 2/3", ans: "1/2", opts: ["5/12", "1/2", "6/7", "1"] },
+                    { q: "1/2 + 1/3", ans: "5/6", opts: ["2/5", "1/6", "5/6", "1"] },
+                    { q: "HT 100€ + TVA 20%", ans: "120€", opts: ["120€", "100€", "80€", "140€"] }
+                ],
+                6: [ // Expert II
+                    { q: "2.5% de 400", ans: "10", opts: ["10", "25", "40", "100"] },
+                    { q: "17.5% de 200", ans: "35", opts: ["17.5", "35", "70", "200"] },
+                    { q: "33% de 300", ans: "99", opts: ["33", "66", "99", "100"] },
+                    { q: "85% de 400", ans: "340", opts: ["85", "170", "340", "400"] },
+                    { q: "120% de 250", ans: "300", opts: ["120", "250", "300", "350"] },
+                    { q: "3x + 7 = 22", ans: "5", opts: ["3", "5", "7", "15"] },
+                    { q: "x / 3 + 2 = 5", ans: "9", opts: ["1", "3", "9", "15"] },
+                    { q: "4/5 ÷ 2", ans: "2/5", opts: ["1/5", "2/5", "8/5", "1"] },
+                    { q: "2/3 - 1/6", ans: "1/2", opts: ["1/6", "1/3", "1/2", "1"] },
+                    { q: "200€ baisse 10% puis 10%", ans: "162€", opts: ["160€", "162€", "180€", "164€"] }
+                ]
             },
 
             generateSession() {
-                let qList = [];
-                for(let i=0; i<5; i++) qList.push(this.genPercentage());
-                for(let i=0; i<2; i++) qList.push(this.genEquation());
-                for(let i=0; i<2; i++) qList.push(this.genFraction());
-                for(let i=0; i<1; i++) qList.push(this.genPrice());
+                // On récupère l'ID de la section jouée (par défaut 1 si non défini dans Game)
+                const sectionId = (Game.currSection && Game.currSection.id) ? Game.currSection.id : 1;
                 
-                // Shuffle global
+                // On clone les questions de la bonne section pour cette partie
+                let qList = this.questionsBank[sectionId].map(item => {
+                    return {
+                        q: item.q,
+                        ans: item.ans,
+                        // Mélange les 4 choix de réponse à chaque fois
+                        opts: [...item.opts].sort(() => Math.random() - 0.5)
+                    };
+                });
+                
+                // Mélange l'ordre d'apparition des 10 questions pour que la partie soit différente
                 return qList.sort(() => Math.random() - 0.5);
             }
         };
